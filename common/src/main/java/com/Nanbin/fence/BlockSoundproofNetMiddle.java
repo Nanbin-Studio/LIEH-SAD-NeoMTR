@@ -1,7 +1,6 @@
 package com.Nanbin.fence;
 
 import mtr.block.IBlock;
-import mtr.mappings.BlockDirectionalMapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port of upstream {@code com.Nanbin.Registry.RegBlock.SoundproofNet.BlockSoundproofNetMiddle}
  * ({@code soundproofnet_up}).
  */
-public class BlockSoundproofNetMiddle extends BlockDirectionalMapper {
+public class BlockSoundproofNetMiddle extends SoundproofBlock {
 
     public BlockSoundproofNetMiddle(BlockBehaviour.Properties properties) {
         super(properties);

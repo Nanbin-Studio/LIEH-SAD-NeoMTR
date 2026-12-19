@@ -40,8 +40,6 @@ public class MTRFabricClient implements ClientModInitializer, ICustomResources {
 		com.lx862.jcm.mod.JCMClient.initializeClient();
 		top.mcmtr.mod.InitClient.init();
 		top.mcmtr.mod.packet.MSDNetworking.setupPacketClient();
-		MTRFabric.PACKET_REGISTRY.commitClient();
-		MTRFabric.PACKET_REGISTRY.commitClient();
 
 #if MC_VERSION >= "260200"
 		// MC 26.3 collects every submit before it opens the main render pass, so this is the only point

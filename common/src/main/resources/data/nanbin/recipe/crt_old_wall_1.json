@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:stone_bricks",
+    "minecraft:gravel"
+  ],
+  "result": {
+    "id": "nanbin:crt_old_wall_1",
+    "count": 2
+  }
+}

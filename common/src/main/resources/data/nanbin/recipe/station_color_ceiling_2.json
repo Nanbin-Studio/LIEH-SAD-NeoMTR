@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:station_color_ceiling"
+  ],
+  "result": {
+    "id": "nanbin:station_color_ceiling_2",
+    "count": 1
+  }
+}

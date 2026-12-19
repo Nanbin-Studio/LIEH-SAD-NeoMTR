@@ -3,6 +3,7 @@
 	"credit": "Nanbin Studio",
 	"texture_size": [64, 64],
 	"textures": {
+		"missing": "nanbin:block/metal",
 		"0": "nanbin:block/white",
 		"1": "nanbin:block/metal",
 		"2": "nanbin:block/black",

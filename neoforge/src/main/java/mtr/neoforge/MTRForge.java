@@ -65,6 +65,7 @@ public class MTRForge {
 		DATA_COMPONENT_TYPES.register(eventBus);
 		SOUND_EVENTS.register(eventBus);
 		REGISTRY_NTE.registerAllDeferred(eventBus);
+		com.Nanbin.registry.neoforge.NanbinRegistryImpl.registerAllDeferred(eventBus);
 		com.lx862.jcm.loader.neoforge.JCMRegistryImpl.registerAllDeferred(eventBus);
 		top.mcmtr.loader.neoforge.MSDRegistryImpl.registerAllDeferred(eventBus);
 

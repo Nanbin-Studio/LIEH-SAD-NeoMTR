@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "SRS",
+    "IGI"
+  ],
+  "key": {
+    "I": "#c:iron_ingots",
+    "G": "minecraft:glass_pane",
+    "R": "#c:redstone_dusts",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "nanbin:nrt_barrier_entrance_1",
+    "count": 2
+  }
+}

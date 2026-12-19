@@ -173,7 +173,11 @@ public class BlockPSDTop extends BlockDirectionalMapper implements EntityBlockMa
 	public static class TileEntityPSDTop extends TileEntityRouteBase {
 
 		public TileEntityPSDTop(BlockPos pos, BlockState state) {
-			super(BlockEntityTypes.PSD_TOP_TILE_ENTITY.get(), pos, state);
+			this(BlockEntityTypes.PSD_TOP_TILE_ENTITY.get(), pos, state);
+		}
+
+		public TileEntityPSDTop(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+			super(type, pos, state);
 		}
 	}
 

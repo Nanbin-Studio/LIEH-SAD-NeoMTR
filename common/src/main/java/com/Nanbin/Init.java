@@ -1,5 +1,9 @@
 package com.Nanbin;
 
+import com.Nanbin.registry.NanbinContent;
+import com.Nanbin.registry.NanbinRegistry;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -8,7 +12,24 @@ public class Init {
     public static final String MOD_ID = "nanbin";
     public static final Logger LOGGER = LoggerFactory.getLogger("Neo Nanbin");
 
-    public static void init() {
-        LOGGER.info("Hello, NeoNanbin!");
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
+
+    public static void init() {
+        NanbinRegistry.registerSound(TICKET);
+        NanbinRegistry.registerSound(TICKET_ERROR);
+        NanbinContent.register();
+        com.Nanbin.station.StationContent.register();
+        com.Nanbin.fence.FenceContent.register();
+        com.Nanbin.ticket.TicketContent.register();
+        com.Nanbin.facility.FacilityContent.register();
+        com.Nanbin.door.DoorContent.register();
+        com.Nanbin.name.NameContent.register();
+        com.Nanbin.sign.SignContent.register();
+        com.Nanbin.bus.BusContent.register();
+    }
+
+    public static final SoundEvent TICKET = SoundEvent.createVariableRangeEvent(id("crt_ticket"));
+    public static final SoundEvent TICKET_ERROR = SoundEvent.createVariableRangeEvent(id("crt_ticket_error"));
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "nanbin:gray_tactile_paving"
+  },
+  "pattern": [
+    "PPP"
+  ],
+  "result": {
+    "id": "nanbin:gray_tactile_paving_half",
+    "count": 6
+  }
+}

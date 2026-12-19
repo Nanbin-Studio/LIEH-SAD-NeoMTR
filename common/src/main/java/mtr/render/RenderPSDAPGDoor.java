@@ -29,6 +29,10 @@ import org.jspecify.annotations.Nullable;
 public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoorBase> extends BlockEntityRendererMapper<T, RenderPSDAPGDoor.PSDAPGDoorRenderState> implements IGui, IBlock {
 
 	private final int type;
+
+	protected Identifier texture(String path) {
+		return Identifier.parse(path);
+	}
 	private static final ModelSingleCube MODEL_PSD = new ModelSingleCube(36, 18, 0, 0, 0, 16, 16, 2);
 	private static final ModelSingleCube MODEL_PSD_END_LEFT_1 = new ModelSingleCube(20, 18, 0, 0, 0, 8, 16, 2);
 	private static final ModelSingleCube MODEL_PSD_END_RIGHT_1 = new ModelSingleCube(20, 18, 8, 0, 0, 8, 16, 2);
@@ -69,7 +73,11 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 		state.open = Math.min(blockEntity.getOpen(MTRClient.getLastFrameDuration()), type >= 3 ? 0.75F : 1);
 		state.isOdd = IBlock.getStatePropertySafe(blockState, ITripleBlock.ODD);
 		final Block nearbyBlock = level == null ? null : level.getBlockState(pos.relative(state.side ? state.facing.getClockWise() : state.facing.getCounterClockWise())).getBlock();
-		state.nearbyBlockIsAPG = nearbyBlock instanceof BlockAPGGlass || nearbyBlock instanceof BlockAPGGlassEnd;
+		state.nearbyBlockIsAPG = isAPGGlass(nearbyBlock);
+	}
+
+	protected boolean isAPGGlass(@Nullable Block block) {
+		return block instanceof BlockAPGGlass || block instanceof BlockAPGGlassEnd;
 	}
 
 	@Override
@@ -86,14 +94,14 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 			case 0:
 			case 1:
 				if (state.half) {
-					RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/block/light_%s.png", state.open > 0 ? "on" : "off")), false, state.open > 0 ? RenderTrains.QueuedRenderLayer.LIGHT : RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+					RenderTrains.scheduleRender(texture(String.format("mtr:textures/block/light_%s.png", state.open > 0 ? "on" : "off")), false, state.open > 0 ? RenderTrains.QueuedRenderLayer.LIGHT : RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 						storedMatrixTransformationsLight.transform(matricesNew);
 						(state.side ? MODEL_PSD_LIGHT_RIGHT : MODEL_PSD_LIGHT_LEFT).renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 						matricesNew.popPose();
 					});
 				}
 				if (state.end) {
-					RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_end_%s_%s_2_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+					RenderTrains.scheduleRender(texture(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_end_%s_%s_2_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 						storedMatrixTransformationsLight.transform(matricesNew);
 						matricesNew.translate(state.open / 2 * (state.side ? -1 : 1), 0, 0);
 						(state.side ? MODEL_PSD_END_RIGHT_2 : MODEL_PSD_END_LEFT_2).renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
@@ -103,7 +111,7 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 				break;
 			case 2:
 				if (state.half && state.nearbyBlockIsAPG) {
-					RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/block/apg_door_light_%s.png", state.open > 0 ? "on" : "off")), false, state.open > 0 ? RenderTrains.QueuedRenderLayer.LIGHT_TRANSLUCENT : RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+					RenderTrains.scheduleRender(texture(String.format("mtr:textures/block/apg_door_light_%s.png", state.open > 0 ? "on" : "off")), false, state.open > 0 ? RenderTrains.QueuedRenderLayer.LIGHT_TRANSLUCENT : RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 						storedMatrixTransformationsLight.transform(matricesNew);
 						matricesNew.translate(state.side ? -0.515625 : 0.515625, 0, 0);
 						matricesNew.scale(0.5F, 1, 1);
@@ -120,13 +128,13 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 			case 0:
 			case 1:
 				if (state.end) {
-					RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_end_%s_%s_1_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+					RenderTrains.scheduleRender(texture(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_end_%s_%s_1_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 						storedMatrixTransformations.transform(matricesNew);
 						(state.side ? MODEL_PSD_END_RIGHT_1 : MODEL_PSD_END_LEFT_1).renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 						matricesNew.popPose();
 					});
 				} else {
-					RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_%s_%s_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+					RenderTrains.scheduleRender(texture(String.format("mtr:textures/vehicle/psd_apg_door/psd_door_%s_%s_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left", type == 1 ? "2" : "1")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 						storedMatrixTransformations.transform(matricesNew);
 						MODEL_PSD.renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 						matricesNew.popPose();
@@ -144,7 +152,7 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 				}
 				break;
 			case 2:
-				RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/vehicle/psd_apg_door/apg_door_%s_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+				RenderTrains.scheduleRender(texture(String.format("mtr:textures/vehicle/psd_apg_door/apg_door_%s_%s.png", state.half ? "top" : "bottom", state.side ? "right" : "left")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 					storedMatrixTransformations.transform(matricesNew);
 					(state.half ? MODEL_APG_TOP : MODEL_APG_BOTTOM).renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 					matricesNew.popPose();
@@ -163,7 +171,7 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 				}
 				storedMatrixTransformations.add(matricesNew -> matricesNew.translate(state.side ? 0.5 : -0.5, 0, 0));
 			case 3:
-				RenderTrains.scheduleRender(Identifier.parse(String.format("mtr:textures/vehicle/psd_apg_door/lift_door_%s_%s_1.png", state.half ? "top" : "bottom", state.side ? "right" : "left")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
+				RenderTrains.scheduleRender(texture(String.format("mtr:textures/vehicle/psd_apg_door/lift_door_%s_%s_1.png", state.half ? "top" : "bottom", state.side ? "right" : "left")), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matricesNew, vertexConsumer) -> {
 					storedMatrixTransformations.transform(matricesNew);
 					(state.side ? MODEL_LIFT_RIGHT : MODEL_LIFT_LEFT).renderToBuffer(matricesNew, vertexConsumer, state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 					matricesNew.popPose();

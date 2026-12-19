@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_bars",
+    "#c:dyes/orange",
+    "#c:dyes/white"
+  ],
+  "result": {
+    "id": "nanbin:crt_temp_fence_1",
+    "count": 4
+  }
+}

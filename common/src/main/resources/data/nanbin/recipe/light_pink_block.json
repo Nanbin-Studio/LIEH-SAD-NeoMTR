@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:pink_block",
+    "#c:dusts/glowstone"
+  ],
+  "result": {
+    "id": "nanbin:light_pink_block",
+    "count": 2
+  }
+}

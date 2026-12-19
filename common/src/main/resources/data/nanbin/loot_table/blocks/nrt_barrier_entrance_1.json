@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nanbin:nrt_barrier_entrance_1"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nanbin:blocks/nrt_barrier_entrance_1"
+}

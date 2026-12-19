@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "nanbin:ceiling",
+    "D": "#c:dyes"
+  },
+  "pattern": [
+    "CCC",
+    "CDC",
+    "CCC"
+  ],
+  "result": {
+    "id": "nanbin:station_color_ceiling",
+    "count": 8
+  }
+}

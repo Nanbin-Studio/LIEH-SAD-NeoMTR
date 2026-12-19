@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "nanbin:crt_apg_cab_door_old"
+  ],
+  "result": {
+    "count": 1,
+    "id": "nanbin:crt_apg_cab_door_new"
+  }
+}

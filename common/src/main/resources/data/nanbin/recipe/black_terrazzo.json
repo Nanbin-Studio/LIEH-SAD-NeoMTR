@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:terrazzo"
+  ],
+  "result": {
+    "id": "nanbin:black_terrazzo",
+    "count": 1
+  }
+}

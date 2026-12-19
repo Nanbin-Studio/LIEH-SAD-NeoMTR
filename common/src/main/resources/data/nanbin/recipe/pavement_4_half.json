@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "nanbin:pavement_4"
+  },
+  "pattern": [
+    "PPP"
+  ],
+  "result": {
+    "id": "nanbin:pavement_4_half",
+    "count": 6
+  }
+}

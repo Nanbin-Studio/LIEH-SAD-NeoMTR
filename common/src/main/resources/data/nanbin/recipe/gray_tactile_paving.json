@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:gray_concrete",
+    "minecraft:stone_button"
+  ],
+  "result": {
+    "id": "nanbin:gray_tactile_paving",
+    "count": 2
+  }
+}

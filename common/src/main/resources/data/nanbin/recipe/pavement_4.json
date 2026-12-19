@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:pavement_3"
+  ],
+  "result": {
+    "id": "nanbin:pavement_4",
+    "count": 1
+  }
+}

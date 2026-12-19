@@ -183,7 +183,11 @@ public class BlockRailwaySign extends BlockDirectionalMapper implements BlockIte
 		private static final String KEY_SIGN_LENGTH = "sign_length";
 
 		public TileEntityRailwaySign(int length, boolean isOdd, BlockPos pos, BlockState state) {
-			super(getType(length, isOdd), pos, state);
+			this(getType(length, isOdd), length, pos, state);
+		}
+
+		protected TileEntityRailwaySign(BlockEntityType<?> type, int length, BlockPos pos, BlockState state) {
+			super(type, pos, state);
 			signIds = new String[length];
 			selectedIds = new HashSet<>();
 		}

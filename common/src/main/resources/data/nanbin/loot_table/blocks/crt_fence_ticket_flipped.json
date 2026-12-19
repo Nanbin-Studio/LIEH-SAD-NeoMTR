@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nanbin:crt_fence_ticket_flipped",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "nanbin:crt_fence_ticket_flipped",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nanbin:blocks/crt_fence_ticket_flipped"
+}

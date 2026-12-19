@@ -1,8 +1,8 @@
 {
 	"variants": {
-		"facing=north": { "model": "mtr:block/pids_1" },
-		"facing=east": { "model": "mtr:block/pids_1", "y": 90 },
-		"facing=south": { "model": "mtr:block/pids_1", "y": 180 },
-		"facing=west": { "model": "mtr:block/pids_1", "y": 270 }
+		"facing=north": { "model": "nanbin:block/crt_rigid_catenary_1" },
+		"facing=east": { "model": "nanbin:block/crt_rigid_catenary_1", "y": 90 },
+		"facing=south": { "model": "nanbin:block/crt_rigid_catenary_1", "y": 180 },
+		"facing=west": { "model": "nanbin:block/crt_rigid_catenary_1", "y": 270 }
 	}
 }

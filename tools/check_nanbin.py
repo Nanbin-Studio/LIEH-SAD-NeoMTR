@@ -49,13 +49,17 @@ for recipe in sorted(converted):
             check(ref[7:] in items, f'{recipe}: undefined {ref}')
 for label, expected, actual in [('item definitions', original, items), ('recipes', recipes, converted)]:
     print(label, len(expected & actual), '/', len(expected), 'missing:', sorted(expected - actual))
+    check(expected <= actual, f'incomplete {label}')
+for block in blocks:
+    check((assets / 'blockstates' / (block + '.json')).is_file(), f'{block}: missing blockstate')
 if len(sys.argv) > 2:
     with ZipFile(sys.argv[2]) as jar:
+        entries = set(jar.namelist())
         for directory in [assets, root / 'data/nanbin']:
             for path in directory.rglob('*'):
                 if path.is_file():
                     key = path.relative_to(root).as_posix()
-                    check(key in jar.namelist() and jar.read(key) == path.read_bytes(), key)
+                    check(key in entries and jar.read(key) == path.read_bytes(), key)
         check('com/Nanbin/Init.class' in jar.namelist(), 'missing Init.class')
 print('Reference errors:', len(errors), *errors, sep='\n')
 sys.exit(bool(errors))

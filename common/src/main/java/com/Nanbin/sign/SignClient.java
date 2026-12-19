@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import mtr.RegistryClient;
 import mtr.client.CustomResources;
-import mtr.render.RenderRailwaySign;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -17,11 +16,10 @@ public final class SignClient {
     private SignClient() {}
 
     public static void init() {
-        SignContent.TYPES.forEach((key, type) -> {
-            if (key.startsWith("wall_")) RegistryClient.registerTileEntityRenderer(type, WallRenderer::new);
-            else RegistryClient.registerTileEntityRenderer(type, RenderRailwaySign<CrtSign.Entity>::new);
-        });
+        com.Nanbin.client.JavaScriptSupport.CRTJsSignLoader.register();
+        SignContent.TYPES.forEach((key, type) -> RegistryClient.registerTileEntityRenderer(type, WallRenderer::new));
         CustomResources.registerReloadListener(manager -> {
+            LayoutTexture.clear();
             load(manager, "signs.json");
             load(manager, "crt_signs.json");
         });

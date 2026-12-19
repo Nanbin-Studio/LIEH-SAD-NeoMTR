@@ -18,12 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 import java.util.function.Function;
 
@@ -34,7 +32,7 @@ public final class DoorContent {
     static final Family APG1 = new Family("apg", 1);
     static final Family APG2 = new Family("apg", 2);
     static final Family PSD = new Family("psd", 1);
-    private static final CreativeModeTabs.Wrapper TAB = new CreativeModeTabs.Wrapper(Init.id("using_station_building_blocks"), () -> new ItemStack(APG1.item.get()));
+    private static final CreativeModeTabs.Wrapper TAB = com.Nanbin.registry.NanbinCreativeTabs.USING_STATION_BUILDING_BLOCKS;
 
     public static void register() {
         NanbinRegistry.registerBlock("crt_psd_top_1", TOP);
@@ -44,10 +42,10 @@ public final class DoorContent {
         NanbinRegistry.registerBlockItem("crt_psd_top_1", TOP, TAB);
         NanbinRegistry.registerBlockEntityType("crt_psd_top_1", TOP_TYPE);
         for (String name : new String[]{"crt_apg_cab_door_new", "crt_apg_cab_door_old", "crt_psd_cab_door", "ordinary_psd_cab_door"}) {
-            simple(name, CabDoor::new);
+            simple(name, p -> new CabDoor(p, name.startsWith("crt_apg_")));
         }
-        simple("crt_apg_cab_fence_old", CabFence::new);
-        simple("crt_apg_cab_fence_old_connect", CabFence::new);
+        simple("crt_apg_cab_fence_old", p -> new CabDoor.Fence(p, false));
+        simple("crt_apg_cab_fence_old_connect", p -> new CabDoor.Fence(p, true));
         simple("psd_top", p -> new Cap(p.lightLevel(s -> 10)));
         for (String legacy : new String[]{"crt_psd_top", "crt_psd_top_connect"}) {
             NanbinRegistry.registerBlock(legacy, new BrandNewEpicRegistryObject<>(k -> new Cap(Properties.of().setId(k).noOcclusion())));
@@ -73,7 +71,7 @@ public final class DoorContent {
             apg = kind.equals("apg");
             door = new BrandNewEpicRegistryObject<>(key -> {
                 Properties properties = Properties.of().setId(key);
-                if (apg) return new BlockAPGDoor(properties) {
+                if (apg) return new NumberedDoor(properties) {
                     @Override public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) { return entity(pos, state); }
                     @Override public Item asItem() { return associated(this); }
                 };
@@ -98,7 +96,7 @@ public final class DoorContent {
             }), EnumPSDAPGItem.PSD_APG_GLASS);
             part("glass_end", new BrandNewEpicRegistryObject<>(k -> {
                 Properties p = Properties.of().setId(k);
-                return apg ? new BlockAPGGlassEnd(p) {
+                return apg ? new NumberedDoor.End(p) {
                     @Override public Item asItem() { return associated(this); }
                 } : new BlockPSDGlassEnd(p, 0) {
                     @Override public Item asItem() { return associated(this); }
@@ -129,9 +127,8 @@ public final class DoorContent {
         DoorEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
     }
 
-    static final class LowGlass extends BlockPSDAPGGlassBase {
+    static final class LowGlass extends NumberedDoor.Glass {
         LowGlass(Properties p) { super(p); }
-        @Override protected boolean isAPG() { return true; }
         @Override public Item asItem() { return associated(this); }
     }
 
@@ -143,15 +140,6 @@ public final class DoorContent {
         Top(Properties p) { super(p); }
         @Override public BlockEntityMapper createBlockEntity(BlockPos pos, BlockState state) { return newTop(pos, state); }
         @Override public Item asItem() { return Item.byBlock(this); }
-    }
-
-    private static final class CabDoor extends DoorBlock {
-        CabDoor(Properties p) { super(BlockSetType.OAK, p); }
-    }
-
-    private static final class CabFence extends BlockDirectionalDoubleBlockBase {
-        CabFence(Properties p) { super(p); }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, HALF); }
     }
 
     private static final class Cap extends BlockDirectionalMapper {

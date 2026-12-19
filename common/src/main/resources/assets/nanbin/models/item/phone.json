@@ -3,7 +3,7 @@
 	"credit": "Made with Blockbench",
 	"textures": {
 		"0": "nanbin:item/phone_face",
-		"1": "nanbin:block/white_block",
+		"1": "nanbin:item/phone_edge",
 		"2": "nanbin:item/phone_back",
 		"particle": "nanbin:item/phone_face"
 	},

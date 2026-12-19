@@ -21,6 +21,10 @@ import net.minecraft.world.level.block.Block;
  */
 public class NanbinRegistryImpl {
 
+    public static void registerTabContents(CreativeModeTabs.Wrapper tab, java.util.function.Supplier<java.util.List<net.minecraft.world.item.ItemStack>> entries) {
+        FabricRegistryUtilities.registerCreativeModeTabStacks(tab.get(), entries);
+    }
+
     public static void registerBlockEntityType(String path, RegistryObject<? extends BlockEntityType<?>> type) {
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Init.id(path), type.get());
     }
@@ -29,7 +33,6 @@ public class NanbinRegistryImpl {
         final Identifier id = Init.id(path);
         item.setResourceKey(ResourceKey.create(Registries.ITEM, id));
         Registry.register(BuiltInRegistries.ITEM, id, item.get());
-        FabricRegistryUtilities.registerCreativeModeTab(tab.get(), item.get());
     }
 
     public static void registerSound(net.minecraft.sounds.SoundEvent sound) {
@@ -49,6 +52,5 @@ public class NanbinRegistryImpl {
                 .useBlockDescriptionPrefix();
         final BlockItem blockItem = new BlockItem(block.get(), itemProperties);
         Registry.register(BuiltInRegistries.ITEM, id, blockItem);
-        FabricRegistryUtilities.registerCreativeModeTab(tab.get(), blockItem);
     }
 }

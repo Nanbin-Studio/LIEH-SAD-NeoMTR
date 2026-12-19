@@ -9,8 +9,7 @@ import mtr.block.IBlock;
 import mtr.mappings.BlockEntityClientSerializableMapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -57,6 +56,7 @@ public final class NameContent {
     }
 
     public static void register() {
+        PanelEdit.register();
         for (Kind kind : Kind.values()) {
             NanbinRegistry.registerBlock(kind.id, kind.block);
             NanbinRegistry.registerBlockItem(kind.id, kind.block, NanbinCreativeTabs.CITY_BUILDING_BLOCKS);
@@ -90,12 +90,7 @@ public final class NameContent {
             if (!player.mayBuild()) return InteractionResult.PASS;
             return IBlock.checkHoldingBrush(level, player, () -> {
                 if (level.getBlockEntity(center(state, pos)) instanceof PanelEntity entity && entity.kind == kind) {
-                    Component label = player.getOffhandItem().get(DataComponents.CUSTOM_NAME);
-                    if (player.isShiftKeyDown()) entity.label = "";
-                    else if (label != null) entity.label = label.getString();
-                    else entity.alternate = !entity.alternate;
-                    entity.setChanged();
-                    entity.syncData();
+                    if (player instanceof ServerPlayer serverPlayer) PanelEdit.open(entity, serverPlayer);
                 }
             });
         }
@@ -177,20 +172,19 @@ public final class NameContent {
 
     static final class PanelEntity extends BlockEntityClientSerializableMapper {
         final Kind kind;
-        String label = "";
-        boolean alternate;
+        PanelEdit data = PanelEdit.EMPTY;
+        java.util.UUID editor;
+        long token, expires;
         PanelEntity(BlockPos pos, BlockState state) {
             super(((Panel) state.getBlock()).kind.entity.get(), pos, state);
             kind = ((Panel) state.getBlock()).kind;
         }
 
         @Override public void readCompoundTag(ValueInput in) {
-            label = in.getStringOr("roadNameText1", "");
-            alternate = in.getBooleanOr("crt_flip", false);
+            data = PanelEdit.read(in);
         }
         @Override public void writeCompoundTag(ValueOutput out) {
-            out.putString("roadNameText1", label);
-            out.putBoolean("crt_flip", alternate);
+            data.save(out);
         }
     }
 }

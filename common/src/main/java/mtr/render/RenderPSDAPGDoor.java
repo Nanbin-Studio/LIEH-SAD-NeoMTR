@@ -194,12 +194,12 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.TileEntityPSDAPGDoor
 	}
 
 	public static class PSDAPGDoorRenderState extends BlockEntityRenderState {
-		Direction facing;
-		boolean side;
-		boolean half;
+		protected Direction facing;
+		protected boolean side;
+		protected boolean half;
 		boolean end;
 		boolean unlocked;
-		float open;
+		protected float open;
 		boolean isOdd;
 		boolean nearbyBlockIsAPG;
 	}

@@ -18,6 +18,11 @@ import net.minecraft.world.level.block.Block;
 public class NanbinRegistry {
 
     @ExpectPlatform
+    public static void registerTabContents(CreativeModeTabs.Wrapper tab, java.util.function.Supplier<java.util.List<net.minecraft.world.item.ItemStack>> entries) {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static void registerBlockEntityType(String path, RegistryObject<? extends BlockEntityType<?>> type) {
         throw new AssertionError();
     }

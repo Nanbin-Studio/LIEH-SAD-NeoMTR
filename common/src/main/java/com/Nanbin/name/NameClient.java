@@ -3,6 +3,9 @@ package com.Nanbin.name;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mtr.RegistryClient;
 import mtr.client.ClientData;
+import mtr.client.CustomResources;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import mtr.client.IDrawing;
 import mtr.data.RailwayData;
 import mtr.data.Station;
@@ -23,6 +26,16 @@ public final class NameClient {
     private NameClient() {}
 
     public static void init() {
+        RegistryClient.registerNetworkReceiver(PanelEdit.OPEN, buf -> {
+            var pos = buf.readBlockPos();
+            long token = buf.readLong();
+            var draft = PanelEdit.decode(buf);
+            var client = Minecraft.getInstance();
+            client.execute(() -> {
+                if (client.level != null && client.level.getBlockEntity(pos) instanceof NameContent.PanelEntity panel)
+                    client.setScreenAndShow(new PanelScreen(panel, token, draft));
+            });
+        });
         for (NameContent.Kind kind : NameContent.Kind.values()) {
             RegistryClient.registerTileEntityRenderer(kind.entity, Renderer::new);
         }
@@ -33,6 +46,7 @@ public final class NameClient {
         NameContent.Kind kind;
         int color;
         String text;
+        PanelEdit data;
     }
 
     private static final class Renderer extends BlockEntityRendererMapper<NameContent.PanelEntity, State> {
@@ -44,9 +58,21 @@ public final class NameClient {
             state.facing = entity.getBlockState().getValue(NameContent.Panel.FACING);
             state.kind = entity.kind;
             Station station = RailwayData.getStation(ClientData.STATIONS, ClientData.DATA_CACHE, entity.getBlockPos());
-            state.text = !entity.label.isBlank() ? entity.label : station == null ? Component.translatable("gui.mtr.untitled").getString() : station.name;
-            boolean themed = entity.alternate ^ (entity.kind == NameContent.Kind.CRT2);
+            state.data = entity.data;
+            String label = entity.data.fields()[0];
+            state.text = !label.isBlank() ? label : station == null ? Component.translatable("gui.mtr.untitled").getString() : station.name;
+            boolean themed = entity.data.alternate() ^ (entity.kind == NameContent.Kind.CRT2);
             state.color = themed ? 0xFF000000 | (station == null ? 0x146690 : station.color) : entity.kind == NameContent.Kind.ROAD ? 0xFFFFFFFF : 0xFF181818;
+            if (!entity.kind.wide()) {
+                String number = state.data.fields()[4];
+                for (var route : ClientData.ROUTES) {
+                    if (state.data.route() != 0 ? state.data.route() != route.id : state.data.platform() == 0 || !route.containsPlatformId(state.data.platform())) continue;
+                    state.color = 0xFF000000 | route.color;
+                    if (number.isBlank()) number = route.lightRailRouteNumber == null || route.lightRailRouteNumber.isBlank() ? route.name.split("[|/]", 2)[0] : route.lightRailRouteNumber;
+                    break;
+                }
+                if (!number.isBlank()) state.text = number + "  " + state.text;
+            }
         }
 
         @Override public void submit(State state, PoseStack stack, SubmitNodeCollector output, CameraRenderState camera) {
@@ -54,7 +80,7 @@ public final class NameClient {
             float depth = road ? 1/16F : state.kind.info() ? 2/16F : .6F/16 - .5F;
             float width = road ? 1.85F : state.kind.info() ? 2.7F : .82F;
             float height = state.kind.info() ? 1.4F : .7F;
-            var texture = ClientData.DATA_CACHE.getStationName(state.text, width / height).resourceLocation;
+            String[] fields = state.data.fields();
             for (int i = 0; i < (road || state.kind == NameContent.Kind.DOUBLE ? 2 : 1); i++) {
                 Direction facing = i == 0 ? state.facing : state.facing.getOpposite();
                 StoredMatrixTransformations transform = new StoredMatrixTransformations();
@@ -64,12 +90,33 @@ public final class NameClient {
                     UtilitiesClient.rotateZDegrees(matrices, 180);
                     matrices.translate(0, 0, -depth - .002);
                 });
-                RenderTrains.scheduleRender(texture, false, RenderTrains.QueuedRenderLayer.EXTERIOR, (pose, vertices) -> {
-                    transform.transform(pose);
-                    IDrawing.drawTexture(pose.last(), vertices, -width / 2, -height / 2, width, height, 0, 0, 1, 1, facing, state.color, state.lightCoords);
-                    pose.popPose();
-                });
+                if (road) {
+                    text(state, transform, facing, state.text, 0, -.14F, width, .31F);
+                    text(state, transform, facing, fields[1], 0, .09F, width, .15F);
+                    text(state, transform, facing, fields[2 + i], -.46F, .25F, .88F, .14F);
+                    text(state, transform, facing, fields[3 - i], .46F, .25F, .88F, .14F);
+                } else if (state.kind.info()) {
+                    Identifier image = Identifier.tryParse(fields[5 + i]);
+                    if (image == null || !image.getPath().startsWith("textures/") || !image.getPath().endsWith(".png")
+                            || Minecraft.getInstance().getResourceManager().getResource(image).isEmpty()) image = null;
+                    var sign = CustomResources.CUSTOM_SIGNS.get(fields[7 + i]);
+                    if (image == null && sign != null) image = sign.textureId;
+                    if (image != null) draw(state, transform, facing, image, 0, -.32F, 1.76F, 1.76F, -1, i == 0 ? state.data.alternate() : state.data.backFlip());
+                    text(state, transform, facing, i == 1 && !fields[1].isBlank() ? fields[1] : state.text, 0, image == null ? 0 : .92F, width, image == null ? height : .45F);
+                } else text(state, transform, facing, state.text, 0, 0, width, height);
             }
+        }
+
+        private void text(State state, StoredMatrixTransformations transform, Direction facing, String text, float x, float y, float w, float h) {
+            if (!text.isBlank()) draw(state, transform, facing, ClientData.DATA_CACHE.getStationName(text, w / h).resourceLocation, x, y, w, h, state.color, false);
+        }
+
+        private void draw(State state, StoredMatrixTransformations transform, Direction facing, Identifier texture, float x, float y, float w, float h, int color, boolean flip) {
+            RenderTrains.scheduleRender(texture, false, RenderTrains.QueuedRenderLayer.EXTERIOR, (pose, vertices) -> {
+                transform.transform(pose);
+                IDrawing.drawTexture(pose.last(), vertices, x - w / 2, y - h / 2, w, h, flip ? 1 : 0, 0, flip ? 0 : 1, 1, facing, color, state.lightCoords);
+                pose.popPose();
+            });
         }
     }
 }

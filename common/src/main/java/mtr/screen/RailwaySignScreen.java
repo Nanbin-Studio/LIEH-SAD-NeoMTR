@@ -137,6 +137,11 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 	@Override
 	protected void init() {
 		super.init();
+		if (com.Nanbin.sign.LayoutEditor.supports(signPos)) {
+			addRenderableWidget(Button.builder(Text.literal("CRT Layout"), button -> {
+				if (com.Nanbin.sign.LayoutEditor.supports(signPos)) minecraft.setScreenAndShow(new com.Nanbin.sign.LayoutEditor(signPos));
+			}).bounds(width - 80, 3, 77, 18).build());
+		}
 
 		for (int i = 0; i < buttonsEdit.length; i++) {
 			IDrawing.setPositionAndWidth(buttonsEdit[i], (width - SIGN_SIZE * length) / 2 + i * SIGN_SIZE, SIGN_SIZE, SIGN_SIZE);

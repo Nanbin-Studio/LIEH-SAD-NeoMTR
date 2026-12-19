@@ -2,6 +2,7 @@
 	"format_version": "1.9.0",
 	"credit": "Nanbin Create",
 	"textures": {
+		"particle": "mtr:block/psd_top",
 		"1": "mtr:block/psd_top"
 	},
 	"elements": [

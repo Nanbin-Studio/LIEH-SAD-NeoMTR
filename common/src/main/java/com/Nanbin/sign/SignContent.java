@@ -18,12 +18,12 @@ public final class SignContent {
     static final String PREFIX = "crt_railway_sign_";
     static final Map<String, BrandNewEpicRegistryObject<Block>> BLOCKS = new LinkedHashMap<>();
     static final Map<String, RegistryObject<BlockEntityType<CrtSign.Entity>>> TYPES = new LinkedHashMap<>();
-    public static final CreativeModeTabs.Wrapper TAB = new CreativeModeTabs.Wrapper(Init.id("using_railway_build"),
-            () -> new ItemStack(BLOCKS.get("3_even").get().asItem()));
+    public static final CreativeModeTabs.Wrapper TAB = com.Nanbin.registry.NanbinCreativeTabs.USING_RAILWAY_BUILD;
 
     private SignContent() {}
 
     public static void register() {
+        LayoutPacket.register();
         for (int length = 3; length <= 11; length++) {
             add(length + "_even", length, false);
             add(length + "_odd", length, true);

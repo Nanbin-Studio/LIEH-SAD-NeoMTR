@@ -26,6 +26,10 @@ import net.neoforged.bus.api.IEventBus;
  */
 public class NanbinRegistryImpl {
 
+    public static void registerTabContents(CreativeModeTabs.Wrapper tab, java.util.function.Supplier<java.util.List<net.minecraft.world.item.ItemStack>> entries) {
+        ForgeUtilities.registerCreativeModeTabStacks(tab.resourceLocation, entries);
+    }
+
     private static final DeferredRegisterHolder<BlockEntityType<?>> ENTITIES = new DeferredRegisterHolder<>(Init.MOD_ID, Registries.BLOCK_ENTITY_TYPE);
 
     public static void registerBlockEntityType(String path, RegistryObject<? extends BlockEntityType<?>> type) {
@@ -34,10 +38,7 @@ public class NanbinRegistryImpl {
 
     public static void registerItem(String path, BrandNewEpicRegistryObject<Item> item, CreativeModeTabs.Wrapper tab) {
         item.setResourceKey(ResourceKey.create(Registries.ITEM, Init.id(path)));
-        ITEMS.register(path, key -> {
-            ForgeUtilities.registerCreativeModeTab(tab.resourceLocation, item.get());
-            return item.get();
-        });
+        ITEMS.register(path, key -> item.get());
     }
 
     private static final DeferredRegisterHolder<SoundEvent> SOUNDS = new DeferredRegisterHolder<>(Init.MOD_ID, Registries.SOUND_EVENT);
@@ -59,9 +60,7 @@ public class NanbinRegistryImpl {
             final Item.Properties itemProperties = new Item.Properties()
                     .setId(ResourceKey.create(Registries.ITEM, Init.id(path)))
                     .useBlockDescriptionPrefix();
-            final BlockItem blockItem = new BlockItem(block.get(), itemProperties);
-            ForgeUtilities.registerCreativeModeTab(tab.resourceLocation, blockItem);
-            return blockItem;
+            return new BlockItem(block.get(), itemProperties);
         });
     }
 

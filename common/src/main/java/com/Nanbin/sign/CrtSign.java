@@ -48,6 +48,14 @@ class CrtSign extends BlockRailwaySign {
         private String layout = "", routeNumbers = "", cellColors = "";
         private long[] routeColors = new long[0];
 
+        String layout() { return layout; }
+
+        void saveLayout(String value) {
+            layout = value;
+            setChanged();
+            syncData();
+        }
+
         Entity(BlockPos pos, BlockState state) {
             this((CrtSign) state.getBlock(), pos, state);
         }

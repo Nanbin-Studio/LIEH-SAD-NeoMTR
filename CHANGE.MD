@@ -79,17 +79,17 @@
 |---|---|---|
 | `raw/` | 仅 215 个 Java 源文件（`common`、`fabric`、`forge`、`tools`）；**没有 `src/main/resources`**；`raw/common/src/main/resources/assets/nanbin` 不存在 | 否 |
 | `upstream/` | 仅 36 个稀疏文件；其中 `upstream/common/src/main/resources/assets/nanbin` **只有 2 个 item 模型**（`models/item/behavioral_block.json` 47 B、`models/item/psd_top.json` 2505 B）；无完整 textures、blockstates、models、pids、lang | 否 |
-| `delta/` | 零散下载的差异文件；复核时有 120 个（models 70、blockstates 32、lang 7、contributors 5、根 2、font 2、js 2），**不是可用的上游完整树**。缺少全部 `textures` 差异文件（约 41 个，含 `textures/gui/background.png`）、3 个 `pids/script/crt_pids_*.js`、`signs.json`、`sounds.json`、`lang/fr_fr.json`、`lang/pt_br.json`、3 个 item 模型等；还混有不在差异 CSV 内的文件（如 `contributors/*.png`、`font/sourcesans3_*.ttf`、`js/example_clock.js`、`crt_signs.json`、`crt_js_signs_config.json`） | 否 |
+| `delta/` | 仅 assets 代理临时下载的零散文件，位于仓库外、**不属仓库交付**；复核中途 120 个，停止时 181/215（未校验完成），仍**不是可用的上游完整树**。缺失项包括 `textures/gui/background.png`、`pids/script/crt_pids_*.js`、`signs.json`、`sounds.json`、`lang/fr_fr.json`、`lang/pt_br.json`、部分 item 模型等；还混有不在差异 CSV 内的文件（如 `contributors/*.png`、`font/sourcesans3_*.ttf`、`js/example_clock.js`、`crt_signs.json`、`crt_js_signs_config.json`） | 否 |
 | `snapshot.zip` | 3,651,808 B，按 ZIP 打开失败（`End of Central Directory record` 找不到） | 否 |
 | `diff-assets.csv` / `tree.json` | 只有元数据，无文件内容：`tree.json` 有 1378 条 entries（path/mode/type/sha/size/url，`count = 1378`、`truncated = false`，sha 与上游 commit 一致）；`diff-assets.csv` 为本地 703 个资源的路径/状态/哈希/大小 | 否（仅可作差异审计线索） |
 
-**结论：缺少完整的上游 `assets/nanbin`（扫描称 830 个文件）、`data/nanbin/recipes`（157 个）、core shader（3 个）、`nanbin.mixins.json`、`nanbin_version.properties` 等文件内容，任何“合并/覆盖”都无法可靠执行，因此本轮不落盘资源。下一步必须获得完整检出或同 commit 的完整 ZIP（见 §9）。**
+**结论：缺少完整的上游 `assets/nanbin`（扫描称 830 个文件）、`data/nanbin/recipes`（157 个）、core shader（3 个）、`nanbin.mixins.json`、`nanbin_version.properties` 等文件内容，任何“合并/覆盖”都无法可靠执行，因此本轮不落盘资源。assets 代理按 lead 最新指令已停止：最终 **0 个文件落盘**、未跑 Gradle、未提交，仅完成对比与临时目录下载（181/215，未校验完成）。下一步必须获得完整检出或同 commit 的完整 ZIP（见 §9）。**
 
 ---
 
 ## 4. 上游差异盘点（前轮只读扫描结论，均未落盘；**未独立复核**，待完整检出后复核）
 
-> 口径声明：本节及下表中的数量、哈希/大小拆分全部来自前轮上游扫描（`upstream-scan`）与本地扫描（`local-scan`）的报告，以及扫描缓存 `tree.json`（1378 条 entries）和 `diff-assets.csv`；由于资源 payload 不完整，本报告无法逐文件独立复核这些指标，只能将其标作前轮扫描结果。
+> 口径声明：本节及下表中的数量、哈希/大小拆分来自前轮上游扫描（`upstream-scan`）、本地扫描（`local-scan`）、assets 代理停止时的最终哈希比对，以及扫描缓存 `tree.json`（1378 条 entries）和 `diff-assets.csv`；由于资源 payload 不完整，本报告无法逐文件独立复核这些指标，只能将其标作前轮扫描结果。
 
 ### 4.1 Java 差异
 
@@ -136,20 +136,24 @@
 
 以 `common/src/main/resources` 同路径比较：
 
-| 项目 | 扫描摘要口径 | 备注 |
+| 项目 | 最终比对口径（哈希，未独立复核） | 备注 |
 |---|---:|---|
-| 同路径文件 | 703 | 按路径可配对 |
-| 其中字节哈希相同 | 631 | 另含 `assets/filters/lang/zh_cn.json` 与 `assets/mtr/textures/texture` 的 3 个同名文件同哈希，无需改动 |
-| 其中内容不同 | 72 | `assets/nanbin` 71 + `assets/jsblock/joban_custom_resources.json` 1 |
-| 上游独有文件 | 295 | `assets/nanbin` 132 + `data/nanbin/recipes` 157 + 其他 6 |
-| 本地独有（`assets/nanbin`） | 5 | 见 §3.2 |
+| 本地 `assets/nanbin` 总数 | 703 | 见 §3.2（34,321,310 B） |
+| 上游 `assets/nanbin` blob 总数 | 830 | 来自上游 tree 元数据 |
+| 同路径且字节哈希相同 | 615 | 另含 `assets/filters/lang/zh_cn.json` 与 `assets/mtr/textures/texture` 的 3 个同名文件同哈希，无需改动 |
+| 同路径但哈希不同 | 83 | 全部保留本地版本，未覆盖；分类见下 |
+| 上游独有（相对本地） | 132 | `assets/nanbin` 新增；未同步 |
+| 本地独有 | 5 | 见 §3.2；保留 |
+| 校验 | 615 + 83 + 5 = 703；615 + 83 + 132 = 830 | 两组计数自洽 |
+
+另：`assets/jsblock/joban_custom_resources.json`（本地 7758 B）与上游同名（1069 B）内容不同、必须保留本地；上游独有资源合计 295（拆分见下）。
 
 - **上游独有 295 的拆分**：`assets/nanbin` 新增 132；`data/nanbin/recipes` 157（旧配方格式，必须转换）；其他 6 = 3 个 `assets/minecraft/shaders/core/*` shader、`data/minecraft/tags/blocks/fences.json`、`nanbin.mixins.json`、`nanbin_version.properties`（后两者需按当前构建重建）。
-- **`assets/nanbin` 同路径 698 中 71 个不同的分类**：blockstates 13、lang 9、models/block 2、textures/block 40、textures/gui 1、`signs.json` 1、`sounds.json` 1、`js/crt_station_entrance.js` 1、`pids/script` 3。
-- **同哈希的 627 个 `assets/nanbin` 资源**：如将来同步，无需改写，可直接视为已一致。
+- **83 个哈希不同的构成**：按 `diff-assets.csv` 的分类为 textures 41（block 40 + gui 1）、blockstates 21、lang 9、models 6、pids/script 3、根 `signs.json`/`sounds.json` 2、js 1；assets 代理停止时的描述为约 10 个 lang、2 个 js、3 个 pids 脚本、约 30 个 PNG，以及若干 blockstate/model/signs/sounds JSON。两处的分类明细有出入，但**总数 83 一致**；逐文件复核留待完整检出。
+- **同哈希的 615 个 `assets/nanbin` 资源**：如将来同步，无需改写，可直接视为已一致。
 - **不要覆盖的本地资产**：`assets/jsblock/joban_custom_resources.json`（本地 7758 B vs 上游同名 1069 B，覆盖会丢当前 JCM/PIDS 条目）；`assets/filters/lang/zh_cn.json` 及 `assets/mtr/textures/texture` 的 3 个同名文件已同哈希，无需动；Fabric 的 2 个资源、Forge 的 3 个资源为上游独有，但两套入口元数据都不能原样用于当前工程。
 - **Fabric / Forge 元数据**：上游 `fabric.mod.json`（901 B）、Forge `META-INF/mods.toml`（949 B）等入口元数据属于旧模组入口，不照搬。
-- **口径差异提示**：扫描临时目录的 `diff-assets.csv`（703 行）把 `assets/nanbin` 同路径统计为 **615 同哈希 / 83 不同 / 5 仅本地**（不同项：textures 41、blockstates 21、lang 9、models 6、pids 3、根 2、js 1），与摘要口径“627 相同 / 71 不同”相差 12 个（blockstates +8、models +4）。两处均为扫描产物、快照不完整，本报告不据此下结论；完整检出后应以内容级 diff 复核为准。
+- **口径更正记录**：`upstream-scan` 早期摘要曾给出 `assets/nanbin`“627 同哈希 / 71 不同（+ 132 新增 / 5 本地独有）”；assets 代理停止时的最终哈希比对为 **615 同哈希 / 83 不同 / 132 上游独有 / 5 本地独有**，`diff-assets.csv`（703 行）同为 615 same / 83 diff / 5 local-only。早期 71 口径作废（差 12 个）。上述指标仍来自前轮扫描的哈希/元数据，本报告未逐文件独立复核；完整检出后应以内容级 diff 复核为准。
 - 上游文档自承有若干断链（资源引用缺失），新增的 132 个资源也需按引用校验后再决定取舍。
 
 ---
@@ -159,7 +163,7 @@
 | 项目 | 本轮实际处理 | 原因 / 依据 |
 |---|---|---|
 | `assets/nanbin` 新增 132（上游独有） | **未同步** | 无完整上游文件（§3.4）；且需先做引用校验/取舍 |
-| `assets/nanbin` 同路径差异（71 或 CSV 83 口径） | **未覆盖** | 无完整上游内容；涉及与本地适配/PIDS/字体的冲突取舍 |
+| `assets/nanbin` 同路径哈希不同 83 个 | **未覆盖**（全部保留本地版本） | 无完整上游内容；涉及与本地适配/PIDS/字体的冲突取舍 |
 | `data/nanbin/recipes` 157 | **未迁移** | 旧格式必须转换为当前 recipe 格式；且无完整源文件 |
 | core shader 3 个 | **未迁移** | 需按当前渲染管线重写 |
 | `nanbin.mixins.json`、`nanbin_version.properties` | **未迁移** | 需按当前构建/目标版本重建 |
@@ -167,8 +171,8 @@
 | 上游 Java 211 个独有 + 4 个同名 | **未移植** | 见 §4.1；面向 26.x 的本地工程与上游 1.20.1 API/依赖不兼容，需整体渐进适配 |
 | 旧 Forge 入口 2 Java、`tools/MtrJarPatcher.java`、common test 2 | **不计入本轮运行移植** | 非当前运行目标/非运行时 |
 | 旧 Mixin 2 个 | **未移植** | 目标签名不匹配，需重写或禁用 |
-| 本地已有 7 个 Java、5 个本地独有资源、7758 B `jsblock/joban_custom_resources.json`、3 组内建 PIDS、GUI 贴图、字体/语言等 | **保留，未改** | 迁移前已有成果，不能当空白覆盖 |
-| 与上游同哈希的资源（627 或 CSV 615） | **无需改动** | 已一致 |
+| 本地已有 7 个 Java、5 个本地独有资源、7758 B `jsblock/joban_custom_resources.json`、3 组内建 PIDS 及其脚本安全修复（`getArrival()` 判空）、GUI 贴图、字体/语言/署名、`data`（含 `nanbin` recipes）、shaders、`items` 定义、build 产物 | **全部保留，未改** | 迁移前已有成果，不能当空白覆盖 |
+| 与上游同哈希的资源（615 个 `assets/nanbin`） | **无需改动** | 已一致 |
 
 ---
 
@@ -176,7 +180,8 @@
 
 - **保留本地 `TicketMachineScreen`**：本地为已适配 26.x 的自绘固定金额界面，配套本地 `TicketMachineHelper`；**不要**覆盖为上游旧 ClothConfig 任意金额界面。
 - **保留本地 `Init`、`RailwaySignClearConfirmScreen` 及 3 个本地独有 mapping 类**（`ClothConfigExtra`、`ButtonEntryBuilder`、`ButtonListEntry`）：它们已与当前 MTR/NTE/JCM 接线。
-- **保留本地 `assets/jsblock/joban_custom_resources.json`（7758 B）**：内含 3 组内建 PIDS 条目与本地字体路径；上游同名只有 1069 B，覆盖会丢失现有 PIDS/JCM 配置。本地的图像、脚本、GUI 贴图（`ticket_resident_bar.png`、`background.png`）、字体、语言与署名资源一并保留。
+- **保留本地 `assets/jsblock/joban_custom_resources.json`（7758 B）**：内含 3 组内建 PIDS 条目与本地字体路径；上游同名只有 1069 B，覆盖会丢失现有 PIDS/JCM 配置。本地的图像、PIDS 脚本安全修复（`getArrival()` 判空，避免 `arrivalTime null`）、GUI 贴图（`ticket_resident_bar.png`、`background.png`）、字体、语言与署名资源一并保留。
+- **本地 `data`（含 `nanbin` recipes）、shaders、`items` 定义、build 产物一并保留未动**（assets 代理确认的有意跳过项）。上游 `assets/nanbin` 没有 `items/` 目录，本地 `assets/nanbin` 也没有现代 items 定义（`assets/nanbin/items/` 不存在，136 个旧式 `models/item` 仍是旧形态）；`assets/mtr/items/*.json` 属 MTR 自身定义，未改动。
 - **保留 5 个本地独有 `assets/nanbin` 文件**：见 §3.2；不能当成“上游已删除”而清理。
 - **未裁决的取舍**（待完整上游内容后决定）：`nanbin:pids` 三脚本与上游同名文件的差异、`signs.json`/`sounds.json`/`crt_station_entrance.js` 的内容更新、`textures/block` 40 个同名贴图以哪边为准、`pids/script/crt_pids_1.js:132` 缺失的 `harmonyos_sanssc_medium` 字体引用如何处理、资源目录内 `LICENSE.txt` 的 `Invalid path` 告警是否迁出。
 
@@ -189,6 +194,7 @@
 | 基线工作树状态 | `git status --short` / `git diff --stat`（写报告前，多次复核） | 空：0 tracked modified，0 untracked | 唯一新增将是本报告 `CHANGE.MD` |
 | `CHANGE.MD` 迁移前是否存在 | `Test-Path D:\LMTR26.1\CHANGE.MD` 与递归 `CHANGE*.md` 搜索 | 不存在 | 本报告为新建；上游另有一份 254 B 的 `CHANGE.MD`，与本地无关 |
 | 上游快照完整性 | 清点 `raw/`、`upstream/`、`delta/`；尝试打开 `snapshot.zip` | 不完整（§3.4） | 资源同步无法执行，未落盘任何资源 |
+| assets 代理最终状态 | 其自查与 lead 转述 | 0 个文件落盘，未跑 Gradle，未提交 | 仅完成对比与临时目录下载（181/215，未校验完成），`delta/` 在仓库外、不属交付；本地资源全部保留 |
 | **历史编译（不是移植后验证）** | java-core 在 2026-12-20 约 00:12 执行 `.\gradlew.bat :common:compileJava --console=plain --no-daemon` | `BUILD SUCCESSFUL in 2m24s`，仅 deprecated/unchecked 警告 | 该次编译针对**改动前的基线** `common`，且期间 `build.gradle:113-135` 自动重写了两个被跟踪的 `mtrsteamloco.accesswidener`（`pipeline` 包名 `blaze3d`→`renderpearl`、删除 `< 26.2` 才有的 `outputTarget`）；java-core 仅恢复了这两个 AW 文件，工作树恢复干净。**因此它不是任何移植后的验证，本报告也未重放该构建来证明当前结论；它不能证明资源/功能可用，也不能证明运行时兼容。** |
 | 移植后编译 | 无 | 不适用 | 本轮无移植改动 |
 | 客户端/服务端实际运行、资源加载 | 无 | 未验证 | 本轮未启动游戏；历史日志（`runclient_*.log` 等，2026-11-29）不算本轮验证 |
@@ -202,7 +208,7 @@
 
 **尚未迁移（本轮之后仍为缺口）**
 
-- 全部资源差异：`assets/nanbin` 新增 132、同路径差异 71（或 CSV 83）、`data/nanbin/recipes` 157、3 个 core shader、`nanbin.mixins.json`、`nanbin_version.properties`、上游 Fabric/Forge 资源等——**均未同步/未转换**。
+- 全部资源差异：`assets/nanbin` 新增 132、同路径哈希不同 83、`data/nanbin/recipes` 157、3 个 core shader、`nanbin.mixins.json`、`nanbin_version.properties`、上游 Fabric/Forge 资源等——**均未同步/未转换**。
 - 全部 Java 内容：上游 211 个独有 Java + 4 个同名类的功能**均未移植**；本地仍只有 7 个 `com/Nanbin` 类（其中 `Init` 仅打印日志）。
 - 因此本地仍**没有** Nanbin 方块/物品/BlockEntity/创造标签页/网络注册；`assets/nanbin` 的 136 个旧式 `models/item`、143 个旧式 blockstates、缺 `items/` 与字体 provider 等基线格式缺口仍在。
 
@@ -213,14 +219,14 @@
 - `crt_pids_1.js:132` 的缺失字体引用、`LICENSE.txt` 资源路径告警、外置资源包字体扩展名不一致等基线静态问题未修复、未复测。
 - 上游文档自承存在断链资源；`data/nanbin/recipes` 旧格式与当前 recipe 格式不兼容；145 个上游旧 item 模型与当前现代 model 定义不兼容。
 - 任何人再次运行 Gradle 并指向 26.3 时，`build.gradle:113-135` 都会再次自动重写两个被跟踪的 `mtrsteamloco.accesswidener`；需明确策略（接受重生成或恢复），本轮未修改该行为。
-- 本报告中的上游差异数字来自只读扫描（快照不完整、存在 627/71 与 615/83 口径差），**未经完整上游检出复验**。
+- 本报告中的上游差异数字来自前轮只读扫描与 tree 哈希元数据（快照不完整；assets 最终比对为 615 同哈希 / 83 不同 / 132 上游独有 / 5 本地独有，已更正早期 627/71 摘要口径），**未经完整上游检出复验**。
 
 ---
 
 ## 9. 下一步（需要完整上游检出 / ZIP）
 
 1. **取得完整上游源**：`git clone --branch 1.20.1+mtr3 https://github.com/LIEH-SAD/Nanbin-Create-Mod.git`，或下载同一 commit `fee20ea39e56e04f839d89c0ad2e87f92bb723ee` 的完整 ZIP；确认 `git rev-parse HEAD` 一致并清点规模（扫描口径：Java 215、common resources 998、`assets/nanbin` 830、`data/nanbin/recipes` 157）。把完整上游放在仓库外（如临时目录），不要写入工作树。
-2. **复核差异清单**：对 `common/src/main/resources` 做内容级 diff，复核本轮两处口径差（627/71 vs 615/83）及哈希，确认每个冲突文件的取舍。
+2. **复核差异清单**：对 `common/src/main/resources` 做内容级 diff，复核 assets 最终哈希对比（615 同哈希 / 83 不同 / 132 上游独有 / 5 本地独有）与逐文件分类，确认每个冲突文件的取舍。
 3. **增量资源同步**（另开任务、落盘前保留本地成果）：只同步经确认的 `assets/nanbin` 新增/差异文件；保持本地 `assets/jsblock/joban_custom_resources.json`、本地独有 5 个资源、本地字体/语言/署名与适配类不动；`data/nanbin/recipes` 157 个先转换为当前 recipe 格式；core shader 重写为当前渲染管线；`nanbin.mixins.json`/`nanbin_version.properties` 按当前构建重建；逐项记录“源 → 目标”与跳过理由，不要用未验证的 `delta/` 直接覆盖。
 4. **Java 渐进迁移**（另开任务）：按 26.x 注册/网络（`ValueInput`/`ValueOutput`、`PacketCallback`）/渲染生命周期（`BlockEntityRendererMapper`、`createRenderState`/`extractRenderState`）/GUI（`GuiGraphicsExtractor`）分模块适配；旧 Mixin 重写或禁用；对 `ziyue.filters`、Nashorn/Rhino 等依赖做取舍并验证语义；不覆盖本地 4 个同名适配类与 3 个本地独有类。
 5. **重新验证**：完整检出并落盘后执行 `.\gradlew.bat :common:compileJava --console=plain --no-daemon`（预期 AW 会被自动重写，需处理并复核）及实际客户端/服务端加载验证；记录日志证据；随后更新本 `CHANGE.MD` 的“实际改动”与验证章节。

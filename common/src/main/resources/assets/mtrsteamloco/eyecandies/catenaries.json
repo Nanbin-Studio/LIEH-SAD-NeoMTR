@@ -1,0 +1,85 @@
+{
+  "catenary_long": {
+    "name": "eyecandy.msd.catenary_long",
+    "model": "mtrsteamloco:eyecandies/catenary_long.obj",
+    "icon": "msd:catenary_with_long",
+    "flipV": true
+  },
+  "catenary_short": {
+    "name": "eyecandy.msd.catenary_short",
+    "model": "mtrsteamloco:eyecandies/catenary_short.obj",
+    "icon": "msd:catenary_with_short",
+    "flipV": true
+  },
+  "catenary_long_counterweight": {
+    "name": "eyecandy.msd.catenary_long_counterweight",
+    "model": "mtrsteamloco:eyecandies/catenary_long_counterweight.obj",
+    "icon": "msd:catenary_with_long_counterweight",
+    "flipV": true
+  },
+  "catenary_short_counterweight": {
+    "name": "eyecandy.msd.catenary_short_counterweight",
+    "model": "mtrsteamloco:eyecandies/catenary_short_counterweight.obj",
+    "icon": "msd:catenary_with_short_counterweight",
+    "flipV": true
+  },
+  "catenary_long_counterweight_mirror": {
+    "name": "eyecandy.msd.catenary_long_counterweight_mirror",
+    "model": "mtrsteamloco:eyecandies/catenary_long_counterweight_mirror.obj",
+    "icon": "msd:catenary_with_long_counterweight_mirror",
+    "flipV": true
+  },
+  "catenary_short_counterweight_mirror": {
+    "name": "eyecandy.msd.catenary_short_counterweight_mirror",
+    "model": "mtrsteamloco:eyecandies/catenary_short_counterweight_mirror.obj",
+    "icon": "msd:catenary_with_short_counterweight_mirror",
+    "flipV": true
+  },
+  "catenary_long_top": {
+    "name": "eyecandy.msd.catenary_long_top",
+    "model": "mtrsteamloco:eyecandies/catenary_long_top.obj",
+    "icon": "msd:catenary_with_long_top",
+    "flipV": true
+  },
+  "catenary_short_top": {
+    "name": "eyecandy.msd.catenary_short_top",
+    "model": "mtrsteamloco:eyecandies/catenary_short_top.obj",
+    "icon": "msd:catenary_with_short_top",
+    "flipV": true
+  },
+  "catenary_both": {
+    "name": "eyecandy.msd.catenary_both",
+    "model": "mtrsteamloco:eyecandies/catenary_both.obj",
+    "flipV": true
+  },
+  "catenary_both_mirror": {
+    "name": "eyecandy.msd.catenary_both_mirror",
+    "model": "mtrsteamloco:eyecandies/catenary_both_mirror.obj",
+    "flipV": true
+  },
+  "catenary_both_top": {
+    "name": "eyecandy.msd.catenary_both_top",
+    "model": "mtrsteamloco:eyecandies/catenary_both_top.obj",
+    "flipV": true
+  },
+  "gantry_13": {
+    "name": "eyecandy.msd.gantry_13",
+    "model": "mtrsteamloco:eyecandies/gantry_13.obj",
+    "flipV": true
+  },
+  "gantry_17": {
+    "name": "eyecandy.msd.gantry_17",
+    "model": "mtrsteamloco:eyecandies/gantry_17.obj",
+    "flipV": true
+  },
+  "catenary_positioning_tool": {
+    "name": "eyecandy.msd.catenary_positioning_tool",
+    "model": "mtrsteamloco:eyecandies/catenary_positioning_tool.obj",
+    "flipV": true
+  },
+  "catenary_positioning_tool_both": {
+    "name": "eyecandy.msd.catenary_positioning_tool_both",
+    "model": "mtrsteamloco:eyecandies/catenary_positioning_tool_both.obj",
+    "flipV": true
+  }
+}

@@ -1,0 +1,304 @@
+import groovy.json.JsonSlurper
+import org.apache.tools.ant.filters.ReplaceTokens
+
+plugins {
+	id "java"
+	id "architectury-plugin" version "3.5-SNAPSHOT"
+	id "de.undercouch.download" version "+"
+	id "dev.architectury.loom-no-remap" version "1.17-SNAPSHOT" apply false
+	id "com.gradleup.shadow" version "9.4.2" apply false
+}
+
+apply from: "build_dep_ver.gradle"
+
+def patreon_api_key = rootProject.properties.containsKey("patreonApiKey") ? rootProject.getProperties().get("patreonApiKey").toString() : ""
+def testServer = rootProject.properties.containsKey("testServer") ? rootProject.getProperties().get("testServer").toString() : ""
+
+rootProject.ext.variation = rootProject.properties.containsKey("variation") ? rootProject.getProperties().get("variation").toString() : "normal"
+rootProject.ext.variation_header = rootProject.variation == "normal" ? "NeoMTR" : rootProject.variation == "server" ? "NeoMTR-server" : "Modern-Elevators-Escalators"
+
+architectury {
+	minecraft = minecraft_version
+}
+
+configure(subprojects.findAll {it.name != 'rhino'}) {
+	apply plugin: "dev.architectury.loom-no-remap"
+	apply plugin: "com.gradleup.shadow"
+
+	configurations {
+		shadowCommon
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${minecraft_version}"
+		implementation name: "Dynmap-3.2.1"
+		implementation name: "BlueMapAPI-2.1.1"
+		implementation "xyz.jpenilla:squaremap-api:+"
+		implementation "org.eclipse.jetty:jetty-http:9.+"
+		implementation "org.eclipse.jetty:jetty-io:9.+"
+		implementation "org.eclipse.jetty:jetty-security:9.+"
+		implementation "org.eclipse.jetty:jetty-server:9.+"
+		implementation "org.eclipse.jetty:jetty-servlet:9.+"
+		implementation "org.eclipse.jetty:jetty-util:9.+"
+		implementation "org.eclipse.jetty:jetty-util-ajax:9.+"
+		implementation "javax.servlet:javax.servlet-api:+"
+		implementation "org.msgpack:msgpack-core:+"
+		implementation "com.hierynomus:sshj:+"
+		// implementation "com.github.jonafanho:Minecraft-Mod-API-Tools:${rootProject.minecraft_mod_api_tools_version}"
+		shadowCommon "org.eclipse.jetty:jetty-http:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-io:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-security:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-server:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-servlet:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-util:9.+"
+		shadowCommon "org.eclipse.jetty:jetty-util-ajax:9.+"
+		shadowCommon "javax.servlet:javax.servlet-api:+"
+		shadowCommon "org.msgpack:msgpack-core:+"
+
+		implementation project(":rhino")
+		shadowCommon project(":rhino")
+	}
+}
+
+tasks.register("setupFiles") {
+//	download.run {
+//		src "https://github.com/jonafanho/Minecraft-Mappings/archive/refs/heads/1.19.4.zip"
+//		dest "common/src/main/java/mtr/mappings/mappings.zip"
+//		overwrite true
+//		retries - 1
+//	}
+//	copy {
+//		outputs.upToDateWhen { false }
+//		from(zipTree("common/src/main/java/mtr/mappings/mappings.zip")) { eachFile { file -> file.relativePath = new RelativePath(true, file.relativePath.segments.drop(1) as String[]) } }
+//		into "common/src/main/java/mtr/mappings"
+//		filter(ReplaceTokens, tokens: ["package": "mtr.mappings"])
+//	}
+//	ant.path { ant.fileset(dir: "common/src/main/java/mtr/mappings", includes: "Fabric*.java") }.list().each {
+//		ant.move(file: it, todir: "fabric/src/main/java/mtr/mappings")
+//	}
+//	ant.path { ant.fileset(dir: "common/src/main/java/mtr/mappings", includes: "Forge*.java") }.list().each {
+//		ant.move(file: it, todir: "forge/src/main/java/mtr/mappings")
+//	}
+
+/*
+	download.run {
+		src "https://crowdin.com/backend/download/project/minecraft-transit-railway.zip"
+		dest "common/src/main/java/mtr/mappings/lang.zip"
+		overwrite true
+		retries - 1
+	}
+*/
+
+
+	copy {
+		outputs.upToDateWhen { false }
+		from "common/src/main/KeysTemplate.java"
+		into "common/src/main/java/mtr"
+		filter(ReplaceTokens, tokens: ["key": patreon_api_key, "version": rootProject.mod_version + "+" + minecraft_version, "lifts": rootProject.variation, "server": testServer])
+		rename "(.+)Template.java", "\$1.java"
+	}
+	copy {
+		outputs.upToDateWhen { false }
+		from "common/src/main/latest.json"
+		into "build/latest"
+		filter(ReplaceTokens, tokens: ["version": rootProject.mod_version])
+	}
+	copy {
+		outputs.upToDateWhen { false }
+		from "common/src/main/version-template.js"
+		into "common/src/main/resources/assets/mtr/website"
+		filter(ReplaceTokens, tokens: ["version": minecraft_version + "-" + rootProject.mod_version])
+		rename "(.+)-template.js", "\$1.js"
+	}
+	// The access widener references renderer internals that were relocated between 26.1 and 26.3,
+	// so it is generated for the targeted Minecraft version.
+	def awRenderPipelineField = (minecraft_version_int as int) >= 260200
+			? "accessible field net/minecraft/client/renderer/rendertype/RenderSetup pipeline Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"
+			: "accessible field net/minecraft/client/renderer/rendertype/RenderSetup pipeline Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
+	def awLines = [
+			"accessWidener v1 official",
+			"",
+			"accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
+			"accessible field net/minecraft/client/renderer/rendertype/RenderType state Lnet/minecraft/client/renderer/rendertype/RenderSetup;",
+			awRenderPipelineField,
+			"accessible field net/minecraft/client/renderer/rendertype/RenderSetup textureTransform Lnet/minecraft/client/renderer/rendertype/TextureTransform;"
+	]
+	if ((minecraft_version_int as int) < 260200) {
+		awLines.add("accessible field net/minecraft/client/renderer/rendertype/RenderSetup outputTarget Lnet/minecraft/client/renderer/rendertype/OutputTarget;")
+	}
+	awLines.addAll([
+			"accessible field net/minecraft/client/renderer/rendertype/RenderSetup useLightmap Z",
+			"accessible field net/minecraft/client/renderer/rendertype/RenderSetup useOverlay Z"
+	])
+	["common/src/main/resources", "fabric/src/main/resources"].each { awDir ->
+		file("${awDir}/mtrsteamloco.accesswidener").text = awLines.join("\n") + "\n"
+	}
+	// Architectury caches the dev classpath in <platform>/.gradle/architectury. When the target
+	// Minecraft version changes the cached list points at the previous version's jars, and the
+	// transformer then loads stale mod classes into a newer game (which shows up as bogus
+	// "mixin target not found" errors). Drop it so it is resolved again for this build, but only
+	// when the version actually changed: this body runs while the build is being configured - so
+	// on every single Gradle invocation - and the files a dev launch needs
+	// (.properties/.transforms/.main_class) live in that very directory.
+	def architecturyVersionMarker = file("build/architectury-cache-version.txt")
+	if (!architecturyVersionMarker.exists() || architecturyVersionMarker.text.trim() != minecraft_version) {
+		["fabric", "neoforge"].each { platform ->
+			delete fileTree("${platform}/.gradle/architectury")
+			delete fileTree("${platform}/.gradle/architectury-cache")
+		}
+		architecturyVersionMarker.parentFile.mkdirs()
+		architecturyVersionMarker.text = minecraft_version
+	}
+//	copy {
+//		outputs.upToDateWhen { false }
+//		from "fabric/src/main/UnknownPacketMixinTemplate.java"
+//		into "fabric/src/main/java/mtr/mixin"
+//		filter(ReplaceTokens, tokens: ["path1": minecraft_main_version <= 17 || minecraft_version == "1.18" ? "apache/logging/log4j" : "slf4j", "path2": minecraft_main_version <= 17 || minecraft_version == "1.18" ? "apache.logging.log4j" : "slf4j"])
+//		rename "(.+)Template.java", "\$1.java"
+//	}
+//	copy {
+//		outputs.upToDateWhen { false }
+//		from "forge/src/main/LevelRendererMixinTemplate.java"
+//		into "forge/src/main/java/mtr/mixin"
+//		filter(ReplaceTokens, tokens: ["path": joml_math ? "org.joml" : "com.mojang.math"])
+//		rename "(.+)Template.java", "\$1.java"
+//	}
+
+	if (minecraft_main_version <= 17) {
+		copy {
+			outputs.upToDateWhen { false }
+			from "fabric/src/main/BlockEntityExtensionTemplate.java"
+			into "fabric/src/main/java/" + (minecraft_main_version == 16 ? "me/shedaniel" : "dev") + "/architectury/extensions"
+			filter(ReplaceTokens, tokens: ["package": minecraft_main_version == 16 ? "me.shedaniel" : "dev"])
+			rename "(.+)Template.java", "\$1.java"
+		}
+	}
+	if (minecraft_main_version != 16) {
+		ant.delete(dir: "fabric/src/main/java/me")
+	}
+	if (minecraft_main_version != 17) {
+		ant.delete(dir: "fabric/src/main/java/dev")
+	}
+}
+
+configure(allprojects.findAll {it.name != 'rhino'}) {
+	apply plugin: "architectury-plugin"
+
+	version = rootProject.mod_version + "+" + minecraft_version
+	group = rootProject.maven_group
+
+	repositories {
+		mavenCentral()
+		maven { url "https://maven.minecraftforge.net/" }
+		maven { url 'https://jitpack.io' }
+		maven { url = "https://maven.terraformersmc.com/" }
+		maven {
+			name = 'ParchmentMC'
+			url = 'https://maven.parchmentmc.org'
+		}
+		flatDir {
+			dirs "../libs"
+		}
+	}
+
+	tasks.withType(JavaCompile) {
+		options.encoding = "UTF-8"
+	}
+
+	tasks.withType(ProcessResources) {
+	filesMatching("fabric.mod.json") {
+		expand(mod_version: rootProject.mod_version)
+	}
+}
+
+	afterEvaluate {
+		for (def task in it.tasks) {
+			if (task != rootProject.tasks.setupFiles) {
+				task.dependsOn rootProject.tasks.setupFiles
+			}
+		}
+	}
+}
+
+// The architectury runtime transformer reads .gradle/architectury/.properties, .transforms and
+// .main_class whenever a dev client/server starts. `prepareArchitecturyTransformer` only produces
+// the first two, and Loom writes `.main_class` while it generates the IDE run configurations, so
+// both are hooked in front of every dev launch. IntelliJ executes an "Application" run
+// configuration through Gradle as a temporary JavaExec task named after its main class, which is
+// why that task name is matched here as well - without it the IDE "Run" button fails as soon as
+// the caches have been cleared.
+gradle.projectsEvaluated {
+	["fabric", "neoforge"].each { platformName ->
+		def platform = rootProject.findProject(":${platformName}")
+		if (platform == null) return
+		def prepareTransformer = platform.tasks.findByName("prepareArchitecturyTransformer")
+		def mainClassFile = platform.file(".gradle/architectury/.main_class")
+		def prepareMainClass = platform.tasks.register("prepareArchitecturyMainClass") {
+			group = "architectury"
+			description = "Restores .gradle/architectury/.main_class, which otherwise only Loom's IDE sync writes."
+			// Both loaders boot through the same devlaunchinjector; verified against Loom's output.
+			def mainClass = "net.fabricmc.devlaunchinjector.Main"
+			onlyIf { !mainClassFile.exists() || mainClassFile.length() == 0L }
+			doLast {
+				mainClassFile.parentFile.mkdirs()
+				mainClassFile.text = "${mainClass}\n"
+			}
+		}
+		platform.tasks.configureEach { task ->
+			if (task.name == "runClient" || task.name == "runServer" || task.name == "dev.architectury.transformer.TransformerRuntime.main()") {
+				task.dependsOn prepareMainClass
+				if (prepareTransformer != null) {
+					task.dependsOn prepareTransformer
+				}
+			}
+		}
+	}
+}
+
+java {
+	toolchain {
+		languageVersion.set(JavaLanguageVersion.of(25))
+	}
+	withSourcesJar()
+	withJavadocJar()
+}
+
+static Object getJson(String url) {
+	int tries = 0
+	while (true) {
+		try {
+			if (tries > 1) {
+				System.out.println("Parsed ${url} after ${tries} tries")
+			}
+			return new JsonSlurper().parse(url.toURL())
+		} catch (Exception ignored) {
+			Thread.sleep(1000)
+		}
+	}
+}
+
+import org.gradle.api.internal.file.copy.CopyAction;
+import org.gradle.api.internal.file.copy.CopyActionProcessingStream;
+
+//class DummyArchiveTask extends AbstractArchiveTask {
+//
+//	protected CopyAction createCopyAction() {
+//		return new DummyCopyAction();
+//	}
+//
+//	class DummyCopyAction implements CopyAction {
+//
+//		@Override
+//		WorkResult execute(CopyActionProcessingStream stream) {
+//			return WorkResults.didWork(true);
+//		}
+//	}
+//}
+
+//task dummyForgeOutput(type: DummyArchiveTask) {
+//	// This is to make github.com/teaconmc/longjing happy.
+//	destinationDirectory = file("build/release/")
+//	archiveBaseName = "NeoMTR-neoforge"
+//	archiveVersion = rootProject.mod_version + "+" + minecraft_version
+//	archiveExtension = "jar"
+//}

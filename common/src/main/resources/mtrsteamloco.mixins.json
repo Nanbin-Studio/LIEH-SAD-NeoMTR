@@ -1,0 +1,45 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.zbx1425.mtrsteamloco.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockNodeMixin",
+    "ClientCacheAccessor",
+    "ClientChunkCacheMixin",
+    "CustomResourcesMixin",
+    "DynamicImageAccessor",
+    "DynamicTrainModelMixin",
+    "GameRendererMixin",
+    "GlCommandEncoderMixin",
+    "GLFWMixin",
+    "GuiGraphicsExtractorAccessor",
+    "JonModelTrainRendererMixin",
+    "KeyboardHandlerMixin",
+    "LevelRendererAccessor",
+    "LevelRendererMixin",
+    "ModelMapperAccessor",
+    "ModelPartAccessor",
+    "ModelSimpleTrainBaseAccessor",
+    "PictureInPictureRendererAccessor",
+    "RailAccessor",
+    "RenderPassMixin",
+    "RenderTrainsMixin",
+    "ResourcePackCreatorPropertiesMixin",
+    "ResourcePackCreatorScreenMixin",
+    "TrainAccessor",
+    "TrainClientAccessor",
+    "TrainClientMixin",
+    "TrainClientRegistryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ItemWithCreativeTabBaseMixin",
+    "PackMixin",
+    "RailActionsMixin",
+    "RailMixin",
+    "RailwayDataAccessor"
+  ]
+}

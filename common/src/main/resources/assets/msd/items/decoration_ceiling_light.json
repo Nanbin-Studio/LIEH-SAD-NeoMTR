@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "msd:item/decoration_ceiling_light/decoration_ceiling_light_hold_1"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "msd:item/decoration_ceiling_light/decoration_ceiling_light_hold_1"
+    }
+  }
+}

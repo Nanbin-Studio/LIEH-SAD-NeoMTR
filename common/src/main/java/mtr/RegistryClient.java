@@ -6,6 +6,7 @@ import mtr.mappings.BlockEntityRendererMapper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -14,7 +15,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.chunk.LevelChunk;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -58,6 +61,14 @@ public class RegistryClient {
 
 	@ExpectPlatform
 	public static void submitGuiElementRenderState(GuiGraphicsExtractor guiGraphicsExtractor, GuiElementRenderState guiElementRenderState) {
+		throw new AssertionError();
+	}
+
+	/**
+	 * Registers a listener that is called whenever a chunk is loaded on the client.
+	 */
+	@ExpectPlatform
+	public static void registerChunkLoadEvent(BiConsumer<ClientLevel, LevelChunk> consumer) {
 		throw new AssertionError();
 	}
 }

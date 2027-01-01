@@ -1,6 +1,10 @@
 package cn.zbx1425.sowcerext.model.integration;
 
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.util.HashMap;

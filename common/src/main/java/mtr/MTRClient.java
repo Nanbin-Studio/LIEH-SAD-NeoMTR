@@ -4,6 +4,7 @@ import cn.zbx1425.mtrsteamloco.game.TrainVirtualDrive;
 import cn.zbx1425.mtrsteamloco.gui.RailEditorVisualScreen;
 import com.lx862.tprobe3.data.CompiledTrainData;
 import com.lx862.tprobe3.packet.PacketTProbeRequester;
+import com.lx862.tprobe3.packet.TProbePackets;
 import mtr.block.*;
 import mtr.client.ClientData;
 import mtr.client.Config;
@@ -11,11 +12,12 @@ import mtr.client.IDrawing;
 import mtr.client.VehiclePlayerMovementTracker;
 import mtr.data.*;
 import mtr.packet.IPacket;
+import mtr.packet.PacketRenderRailPreview;
 import mtr.packet.PacketTrainDataGuiClient;
-import com.lx862.tprobe3.packet.TProbePackets;
 import mtr.render.*;
 import mtr.servlet.Webserver;
 import mtr.sound.train.LoopingSoundInstance;
+import mtr.util.MapTileCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -177,7 +179,6 @@ public class MTRClient implements IPacket {
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_PIDS_CONFIG_SCREEN, PacketTrainDataGuiClient::openPIDSConfigScreenS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_ARRIVAL_PROJECTOR_CONFIG_SCREEN, PacketTrainDataGuiClient::openArrivalProjectorConfigScreenS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_RAILWAY_SIGN_SCREEN, PacketTrainDataGuiClient::openRailwaySignScreenS2C);
-		RegistryClient.registerNetworkReceiver(PACKET_OPEN_TICKET_MACHINE_SCREEN, PacketTrainDataGuiClient::openTicketMachineScreenS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_TRAIN_SENSOR_SCREEN, PacketTrainDataGuiClient::openTrainSensorScreenS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_RESOURCE_PACK_CREATOR_SCREEN, packet -> PacketTrainDataGuiClient.openResourcePackCreatorScreen());
 		RegistryClient.registerNetworkReceiver(PACKET_ANNOUNCE, PacketTrainDataGuiClient::announceS2C);
@@ -206,6 +207,7 @@ public class MTRClient implements IPacket {
 		RegistryClient.registerNetworkReceiver(PACKET_DELETE_LIFTS, ClientData::deleteLifts);
 		RegistryClient.registerNetworkReceiver(PACKET_UPDATE_TRAIN_PASSENGERS, ClientData::updateTrainPassengers);
 		RegistryClient.registerNetworkReceiver(PACKET_UPDATE_LIFT_PASSENGERS, ClientData::updateLiftPassengers);
+		RegistryClient.registerNetworkReceiver(PACKET_RENDER_RAIL_PREVIEW, PacketRenderRailPreview::receiveS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_UPDATE_TRAIN_PASSENGER_POSITION, ClientData::updateTrainPassengerPosition);
 		RegistryClient.registerNetworkReceiver(PACKET_UPDATE_LIFT_PASSENGER_POSITION, ClientData::updateLiftPassengerPosition);
 		RegistryClient.registerNetworkReceiver(PACKET_UPDATE_RAIL_ACTIONS, ClientData::updateRailActions);
@@ -213,6 +215,8 @@ public class MTRClient implements IPacket {
 		RegistryClient.registerNetworkReceiver(PACKET_PROPAGATE_REPEATER_RESULT, RailEditorVisualScreen::receivePropagationResult);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_LIFT_TRACK_FLOOR_SCREEN, PacketTrainDataGuiClient::openLiftTrackFloorS2C);
 		RegistryClient.registerNetworkReceiver(PACKET_OPEN_LIFT_CUSTOMIZATION_SCREEN, PacketTrainDataGuiClient::openLiftCustomizationS2C);
+		RegistryClient.registerNetworkReceiver(PACKET_OPEN_TICKET_MACHINE_SCREEN, PacketTrainDataGuiClient::openTicketMachineScreenS2C);
+		RegistryClient.registerNetworkReceiver(PACKET_RENDER_RAIL_PREVIEW, PacketRenderRailPreview::receiveS2C);
 
 		RegistryClient.registerNetworkReceiver(TProbePackets.PACKET_REQUEST_PATH, PacketTProbeRequester::receivePathData);
 		RegistryClient.registerNetworkReceiver(TProbePackets.PACKET_REQUEST_VEHICLES, PacketTProbeRequester::receiveVehicles);
@@ -235,6 +239,8 @@ public class MTRClient implements IPacket {
 		}
 
 		RegistryClient.registerPostTickEvent(mc -> VehiclePlayerMovementTracker.tick());
+		RegistryClient.registerPostTickEvent(mc -> MapTileCache.tick());
+		RegistryClient.registerChunkLoadEvent((clientLevel, chunk) -> MapTileCache.recordChunk(chunk));
 
 		RegistryClient.registerPlayerJoinEvent(player -> {
 			Config.refreshProperties();

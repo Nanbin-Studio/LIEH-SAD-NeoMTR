@@ -3,10 +3,10 @@ package mtr.data;
 import io.netty.buffer.Unpooled;
 import mtr.KeyMappings;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.model.ModelLift1;
 import mtr.render.RenderTrains;
 import mtr.screen.LiftSelectionScreen;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -54,7 +54,7 @@ public class LiftClient extends Lift {
 		final Minecraft minecraftClient = Minecraft.getInstance();
 		final LocalPlayer player = minecraftClient.player;
 		if (player != null && ridingEntities.contains(player.getUUID())) {
-			if (KeyMappings.LIFT_MENU.isDown() && !(minecraftClient.screen instanceof LiftSelectionScreen)) {
+			if (KeyMappings.LIFT_MENU.isDown() && !(UtilitiesClient.getScreen(minecraftClient) instanceof LiftSelectionScreen)) {
 				UtilitiesClient.setScreen(minecraftClient, new LiftSelectionScreen(this));
 			}
 			if (RenderTrains.showShiftProgressBar()) {
@@ -115,10 +115,6 @@ public class LiftClient extends Lift {
 		packet.writeUtf(liftStyle.toString());
 		packet.writeInt(Math.round(facing.toYRot()));
 		sendPacket.accept(packet);
-	}
-
-	public void stopRidingClient(UUID uuid) {
-		vehicleRidingClient.stopRiding(uuid);
 	}
 
 	public void startRidingClient(UUID uuid, float percentageX, float percentageZ) {

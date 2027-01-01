@@ -47,16 +47,15 @@ public class RailwayDataCoolDownModule extends RailwayDataModuleBase {
 		final Set<Player> playersToRemove = new HashSet<>();
 		playerRidingCoolDown.forEach((player, coolDown) -> {
 			if (coolDown <= 0) {
+				updatePlayerRiding(player, 0);
 				playersToRemove.add(player);
-			} else {
-				playerRidingCoolDown.put(player, coolDown - 1);
+				player.stopRiding();
 			}
+			playerRidingCoolDown.put(player, coolDown - 1);
 		});
 		playersToRemove.forEach(player -> {
-			updatePlayerRiding(player, 0);
 			playerRidingCoolDown.remove(player);
 			playerRidingRoute.remove(player);
-			player.stopRiding();
 		});
 	}
 
@@ -68,8 +67,6 @@ public class RailwayDataCoolDownModule extends RailwayDataModuleBase {
 	public void onPlayerDisconnect(Player player) {
 		playerShiftCoolDowns.remove(player);
 		playerInVirtualDrive.remove(player);
-		playerRidingCoolDown.remove(player);
-		playerRidingRoute.remove(player);
 	}
 
 	public void updatePlayerRiding(Player player, long routeId) {
@@ -116,16 +113,5 @@ public class RailwayDataCoolDownModule extends RailwayDataModuleBase {
 
 	public boolean shouldDismount(Player player) {
 		return playerShiftCoolDowns.getOrDefault(player, 0) == SHIFT_ACTIVATE_TICKS;
-	}
-
-	public void dismountPlayer(Player player) {
-		if (!playerRidingCoolDown.containsKey(player)) {
-			return;
-		}
-		railwayData.sidings.forEach(siding -> siding.unmountPlayer(player));
-		railwayData.lifts.forEach(lift -> lift.ridingEntities.remove(player.getUUID()));
-		updatePlayerRiding(player, 0);
-		playerRidingCoolDown.remove(player);
-		playerRidingRoute.remove(player);
 	}
 }

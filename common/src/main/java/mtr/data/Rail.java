@@ -1,5 +1,6 @@
 package mtr.data;
 
+import cn.zbx1425.mtrsteamloco.data.RailExtraSupplier;
 import mtr.block.BlockNode;
 import mtr.mappings.Text;
 import net.minecraft.core.BlockPos;
@@ -20,7 +21,12 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
 
-public class Rail extends SerializedDataBase {
+public class Rail extends SerializedDataBase implements RailExtraSupplier {
+
+	private boolean isSecondaryDir = false;
+	private float verticalCurveRadius = 0;
+	private int height = 0;
+	private List<cn.zbx1425.mtrsteamloco.data.RailModelRepeater> repeaters = new ArrayList<>();
 
 	public final RailType railType;
 	public final TransportMode transportMode;
@@ -504,5 +510,46 @@ public class Rail extends SerializedDataBase {
 			this.nameTranslation = nameTranslation;
 			this.color = color;
 		}
+	}
+
+	@Override
+	public boolean getIsSecondaryDir() {
+		return isSecondaryDir;
+	}
+
+	@Override
+	public void setIsSecondaryDir(boolean value) {
+		isSecondaryDir = value;
+	}
+
+	@Override
+	public float getVerticalCurveRadius() {
+		return verticalCurveRadius;
+	}
+
+	@Override
+	public void setVerticalCurveRadius(float value) {
+		verticalCurveRadius = value;
+	}
+
+	@Override
+	public int getHeight() {
+		return height;
+	}
+
+	@Override
+	public List<cn.zbx1425.mtrsteamloco.data.RailModelRepeater> getRepeaters() {
+		if (repeaters == null) {
+			repeaters = new ArrayList<>();
+		}
+		return repeaters;
+	}
+
+	@Override
+	public void setRepeaters(List<cn.zbx1425.mtrsteamloco.data.RailModelRepeater> repeaters) {
+		if (repeaters == null) {
+			repeaters = new ArrayList<>();
+		}
+		this.repeaters = new ArrayList<>(repeaters);
 	}
 }

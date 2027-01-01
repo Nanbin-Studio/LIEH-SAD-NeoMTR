@@ -4,7 +4,6 @@ import mtr.render.MoreRenderLayers;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import org.apache.commons.lang3.NotImplementedException;
 
 public class BlazeRenderType {
 
@@ -29,7 +28,7 @@ public class BlazeRenderType {
 
     public static RenderType entityCutout(Identifier resourceLocation) {
 //        return ENTITY_CUTOUT.apply(resourceLocation);
-        return RenderTypes.entityCutoutCull(resourceLocation);
+        return RenderTypes.entityCutout(resourceLocation);
     }
 
     public static RenderType entityTranslucentCull(Identifier resourceLocation) {

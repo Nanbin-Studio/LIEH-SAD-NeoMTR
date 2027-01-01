@@ -33,8 +33,10 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.AttributedString;
-import java.util.*;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.Stack;
 
 @SuppressWarnings("unused")
 public class ScriptResourceUtil {
@@ -121,6 +123,8 @@ public class ScriptResourceUtil {
     private static final Identifier NOTO_SANS_CJK_LOCATION = mtr.MTR.id("font/noto-sans-cjk-tc-medium.otf");
     private static final Identifier NOTO_SANS_LOCATION = mtr.MTR.id("font/noto-sans-semibold.ttf");
     private static final Identifier NOTO_SERIF_LOCATION = mtr.MTR.id("font/noto-serif-cjk-tc-semibold.ttf");
+    public static final Identifier HANYI_WENHEI_85W = mtr.MTR.id("font/hanyiwenhei_85w.otf");
+
     private static boolean hasNotoSansCjk = false;
     private static Font NOTO_SANS_MAYBE_CJK;
 

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:red_block",
+    "#c:dusts/glowstone"
+  ],
+  "result": {
+    "id": "nanbin:light_red_block",
+    "count": 2
+  }
+}

@@ -2,13 +2,13 @@ package cn.zbx1425.sowcerext.model.loader;
 
 import cn.zbx1425.mtrsteamloco.BuildConfig;
 import cn.zbx1425.sowcer.batch.MaterialProp;
+import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcerext.model.Face;
 import cn.zbx1425.sowcerext.model.RawMesh;
 import cn.zbx1425.sowcerext.model.RawModel;
 import cn.zbx1425.sowcerext.model.Vertex;
 import cn.zbx1425.sowcerext.reuse.AtlasManager;
 import cn.zbx1425.sowcerext.util.ResourceUtil;
-import cn.zbx1425.sowcer.math.Vector3f;
 import de.javagl.obj.*;
 import mtr.util.Utilities;
 import net.minecraft.resources.Identifier;
@@ -122,7 +122,12 @@ public class ObjModelLoader {
             }
             for (int i = 0; i < renderObjMesh.getNumFaces(); ++i) {
                 ObjFace face = renderObjMesh.getFace(i);
-                mesh.faces.add(new Face(new int[] {face.getVertexIndex(0), face.getVertexIndex(1), face.getVertexIndex(2)}));
+                // OBJ faces can have more than three corners; taking only the first three of a quad
+                // drops half of it, which shows up as holes in the surface. Fan triangulate instead.
+                final int faceVertices = face.getNumVertices();
+                for (int t = 1; t + 1 < faceVertices; t++) {
+                    mesh.faces.add(new Face(new int[]{face.getVertexIndex(0), face.getVertexIndex(t), face.getVertexIndex(t + 1)}));
+                }
             }
             if (atlasManager != null) atlasManager.applyToMesh(mesh);
             mesh.validateVertIndex();

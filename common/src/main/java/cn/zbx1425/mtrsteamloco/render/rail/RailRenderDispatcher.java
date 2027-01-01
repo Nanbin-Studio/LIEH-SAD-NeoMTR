@@ -4,6 +4,7 @@ import cn.zbx1425.mtrsteamloco.ClientConfig;
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.data.RailExtraSupplier;
 import cn.zbx1425.mtrsteamloco.data.RailModelRegistry;
+import cn.zbx1425.mtrsteamloco.data.RailModelRepeater;
 import cn.zbx1425.mtrsteamloco.gui.SelectListScreen;
 import cn.zbx1425.sowcer.batch.BatchManager;
 import cn.zbx1425.sowcer.batch.ShaderProp;
@@ -16,9 +17,9 @@ import mtr.client.ClientData;
 import mtr.data.Rail;
 import mtr.data.RailType;
 import mtr.data.TransportMode;
+import mtr.render.RenderTrains;
 import mtr.util.Utilities;
 import mtr.util.UtilitiesClient;
-import mtr.render.RenderTrains;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -39,6 +40,12 @@ public class RailRenderDispatcher {
     private boolean isInstanced;
 
     private final HashSet<Rail> currentFrameRails = new HashSet<>();
+
+    /**
+     * Rails that are not part of the client rail data yet, such as the connection preview, together
+     * with the node positions they were created from.
+     */
+    private final HashMap<Rail, BlockPos[]> transientRailPositions = new HashMap<>();
 
     public static boolean isHoldingMtrRailRelated = false;
     public static boolean isHoldingBrush = false;
@@ -63,7 +70,8 @@ public class RailRenderDispatcher {
 
     private void addRail(Rail rail) {
         if (railRefMap.containsKey(rail)) return;
-        BlockPos[] positions = findRailPositions(rail);
+        BlockPos[] transientPositions = transientRailPositions.get(rail);
+        BlockPos[] positions = transientPositions != null ? transientPositions : findRailPositions(rail);
         if (positions == null) return;
 
         BakedRail bakedRail = new BakedRail(rail, positions[0], positions[1]);
@@ -97,6 +105,7 @@ public class RailRenderDispatcher {
     }
 
     private void removeRail(Rail rail) {
+        transientRailPositions.remove(rail);
         if (!railRefMap.containsKey(rail)) return;
         BakedRail bakedRail = railRefMap.remove(rail);
 
@@ -120,13 +129,35 @@ public class RailRenderDispatcher {
     }
 
     public boolean registerRail(Rail rail) {
-        if (rail.railType == RailType.NONE || needsVanillaMTRRendering(rail)) return false;
+        return registerRail(rail, null);
+    }
+
+    /**
+     * Registers a rail that does not exist in the client rail data yet, which is how the rail that is
+     * currently being connected is drawn. Such a rail is rendered by the very same code as a real
+     * one: it is baked, split into chunks and batched like any other rail.
+     *
+     * @return true when NTE took the rail over, in which case MTR's own rail rendering is skipped.
+     */
+    public boolean registerTransientRail(Rail rail, BlockPos posStart, BlockPos posEnd) {
+        return registerRail(rail, new BlockPos[]{posStart, posEnd});
+    }
+
+    private boolean registerRail(Rail rail, BlockPos[] transientPositions) {
+        boolean vanilla = needsVanillaMTRRendering(rail);
+        if (rail.railType == RailType.NONE || vanilla) {
+            if (rail.transportMode == TransportMode.BOAT) {
+            }
+            return false;
+        }
+        if (transientPositions != null) transientRailPositions.put(rail, transientPositions);
         currentFrameRails.add(rail);
         return true;
     }
 
     public void clearRail() {
         currentFrameRails.clear();
+        transientRailPositions.clear();
         railRefMap.clear();
         for (HashMap<Long, RailChunkBase> chunkMap : railChunkMap.values()) {
             for (RailChunkBase chunk : chunkMap.values()) {
@@ -150,7 +181,7 @@ public class RailRenderDispatcher {
 
     public void prepareDraw() {
         if (Minecraft.getInstance().player == null) return;
-        Screen currentScreen = Minecraft.getInstance().screen;
+        Screen currentScreen = UtilitiesClient.getScreen(Minecraft.getInstance());
         isPreviewingModel = currentScreen instanceof SelectListScreen && ((SelectListScreen)currentScreen).isSelecting();
         if (!isPreviewingModel) {
             isHoldingMtrRailRelated = RenderTrains.isHoldingRailRelated(Minecraft.getInstance().player);
@@ -178,24 +209,39 @@ public class RailRenderDispatcher {
         }
     }
 
-    public void drawRailsAndHousekeep(Level level, BatchManager batchManager, Matrix4f viewMatrix) {
+
+
+    public void drawRails(Level level, BatchManager batchManager, Matrix4f viewMatrix) {
+        drawRails(level, batchManager, null, viewMatrix, viewMatrix);
+    }
+
+    /**
+     * @param blazeProxy   when not null the chunks are replayed through the vanilla render types
+     * @param cameraMatrix world to camera translation used for that replay, so the vertices handed
+     *                     to the submit nodes are camera relative
+     */
+    public void drawRails(Level level, BatchManager batchManager, cn.zbx1425.sowcerext.model.integration.BufferSourceProxy blazeProxy, Matrix4f viewMatrix, Matrix4f cameraMatrix) {
         boolean shouldBeInstanced = ClientConfig.getRailRenderLevel() == 3;
         if (isInstanced != shouldBeInstanced) clearRail();
         isInstanced = shouldBeInstanced;
+
+        for (Rail r : currentFrameRails) {
+            }
 
         HashSet<Rail> railsToAdd = new HashSet<>(currentFrameRails);
         railsToAdd.removeAll(railRefMap.keySet());
         for (Rail rail : railsToAdd) addRail(rail);
         HashSet<Rail> railsToRemove = new HashSet<>(railRefMap.keySet());
         railsToRemove.removeAll(currentFrameRails);
-        for (Rail rail : railsToRemove) removeRail(rail);
+        for (Rail rail : railsToRemove) {
+            removeRail(rail);
+        }
         currentFrameRails.clear();
 
-        Vec3 cameraBlockPos = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        Vec3 cameraBlockPos = UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).position();
         railChunkList.sort(Comparator.comparingDouble(chunk -> chunk.getCameraDistManhattanXZ(cameraBlockPos)));
 
-        int buffersRebuilt = 0;
-        Frustum cullingFrustum = Minecraft.getInstance().gameRenderer.getMainCamera().getCullFrustum(); // FIXME: getCapturedFrustum?
+        Frustum cullingFrustum = UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).getCullFrustum(); // FIXME: getCapturedFrustum?
         ShaderProp shaderProp = new ShaderProp().setViewMatrix(viewMatrix);
 
         int maxRailDistance = MTRClient.isReplayMod() ? 64 * 16 : (UtilitiesClient.getRenderDistance() + 1) * 16;
@@ -215,25 +261,18 @@ public class RailRenderDispatcher {
                 continue;
             }
             if (chunk.isDirty || !chunk.bufferBuilt) {
-#if DEBUG
-                    chunk.rebuildBuffer(level);
-//                    RenderUtil.displayStatusMessage("Rebuilt: " + chunk.getChunkPos().toString());
-#else
-                if (MTRClient.isReplayMod() || buffersRebuilt < 1) chunk.rebuildBuffer(level); // One per frame
-#endif
-                buffersRebuilt++;
+                // Rebuild every dirty chunk each frame. Capping this to one rebuild per frame leaves
+                // the chunks farthest from the camera (typically the last segment of a long rail)
+                // unbuilt/unrendered until all nearer chunks are clean, so the last rail section
+                // never appears (or appears with a long delay) after a rail is placed or refreshed.
+                chunk.rebuildBuffer(level);
             }
             if (chunk.bufferBuilt && cullingFrustum.isVisible(chunk.boundingBox)) {
-                chunk.enqueue(batchManager, shaderProp);
-            }
-        }
-    }
-
-    public void drawRailsWithoutHousekeeping(BatchManager batchManager, Matrix4f viewMatrix) {
-        ShaderProp shaderProp = new ShaderProp().setViewMatrix(viewMatrix);
-        for (RailChunkBase chunk : railChunkList) {
-            if (chunk.bufferBuilt) {
-                chunk.enqueue(batchManager, shaderProp);
+                if (blazeProxy != null) {
+                    chunk.enqueueBlaze(blazeProxy, cameraMatrix);
+                } else {
+                    chunk.enqueue(batchManager, shaderProp);
+                }
             }
         }
     }
@@ -266,34 +305,35 @@ public class RailRenderDispatcher {
         }
     }
 
-    // "null": hidden, "": use MTR's default pipeline
+    // Resolved key, where "null" means hidden and "" means MTR's own pipeline. Rails that name no
+    // model themselves use the NTE built-in ones, or the style picked in the config screen.
     public static String getModelKeyForRender(Rail rail, String customModelKey) {
-        if (customModelKey.equals("") || !RailModelRegistry.elements.containsKey(customModelKey)) {
-            if (rail == null) return "";
-            if (rail.transportMode == TransportMode.TRAIN) {
-                if (rail.railType == RailType.SIDING) {
-                    return "nte_builtin_depot";
-                } else {
-                    return "nte_builtin_concrete_sleeper";
-                }
-            } else {
-                return "";
-            }
-        } else {
+        // Any model a rail names itself wins over the client-wide style, "null" (deliberately
+        // hidden) included, so editing a single rail always takes effect.
+        if (!customModelKey.isEmpty() && RailModelRegistry.elements.containsKey(customModelKey)) {
             if (customModelKey.equals("null")) {
                 return isHoldingMtrRailRelated ? "" : "null";
             } else {
                 return customModelKey;
             }
         }
+        if (rail == null) return "";
+        if (rail.transportMode != TransportMode.TRAIN) return "";
+
+        // Rails without a model of their own follow the style picked in the client config.
+        final String styleOverride = ClientConfig.getRailStyleOverride();
+        if (!styleOverride.isEmpty()) return styleOverride;
+
+        return rail.railType == RailType.SIDING ? "nte_builtin_depot" : "nte_builtin_concrete_sleeper";
     }
 
     public boolean needsVanillaMTRRendering(Rail rail) {
         RailExtraSupplier railExtra = (RailExtraSupplier) rail;
-        if (railExtra.getRepeaters().isEmpty()) {
+        List<RailModelRepeater> repeaters = railExtra.getRepeaters();
+        if (repeaters == null || repeaters.isEmpty()) {
             return isHoldingMtrRailRelated;
-        } else if (railExtra.getRepeaters().size() == 1) {
-            if (railExtra.getRepeaters().getFirst().getPrimaryModelTypeKey().isEmpty()) {
+        } else if (repeaters.size() == 1) {
+            if (repeaters.getFirst().getPrimaryModelTypeKey().isEmpty()) {
                 return rail.transportMode != TransportMode.TRAIN;
             }
         }

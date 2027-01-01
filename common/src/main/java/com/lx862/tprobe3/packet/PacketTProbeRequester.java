@@ -1,10 +1,10 @@
 package com.lx862.tprobe3.packet;
 
+import com.lx862.tprobe3.data.CompiledTrainData;
 import com.lx862.tprobe3.data.DepotPathData;
+import com.lx862.tprobe3.data.PathDataWithDistance;
 import io.netty.buffer.Unpooled;
 import mtr.RegistryClient;
-import com.lx862.tprobe3.data.PathDataWithDistance;
-import com.lx862.tprobe3.data.CompiledTrainData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;

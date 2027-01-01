@@ -7,8 +7,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.PreeditEvent;
-import org.jspecify.annotations.Nullable;
+import org.joml.Matrix3x2fStack;
 
 import java.util.ArrayList;
 
@@ -26,15 +25,10 @@ public class WidgetScrollPanel extends AbstractScrollWidget {
 
     @Override
     protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        int offsetY = (int) getOffset();
+        Matrix3x2fStack poseStack = guiGraphics.pose();
+        poseStack.translate(this.getX(), this.getY());
         for (AbstractWidget widget : children) {
-            int origX = widget.getX();
-            int origY = widget.getY();
-            widget.setX(origX + this.getX());
-            widget.setY(origY + this.getY() - offsetY);
-            widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-            widget.setX(origX);
-            widget.setY(origY);
+            widget.extractRenderState(guiGraphics, mouseX - this.getX(), (int) (mouseY + getOffset()) - this.getY(), partialTick);
         }
     }
 
@@ -115,12 +109,6 @@ public class WidgetScrollPanel extends AbstractScrollWidget {
     public boolean charTyped(CharacterEvent event) {
         if (focusedChild != null && focusedChild.charTyped(event)) return true;
         return super.charTyped(event);
-    }
-
-    @Override
-    public boolean preeditUpdated(@Nullable PreeditEvent event) {
-        if (focusedChild != null && focusedChild.preeditUpdated(event)) return true;
-        return super.preeditUpdated(event);
     }
 
     @Override

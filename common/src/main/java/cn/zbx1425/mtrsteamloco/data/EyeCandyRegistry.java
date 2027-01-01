@@ -23,11 +23,15 @@ import org.apache.commons.io.IOUtils;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class EyeCandyRegistry {
 
     public static Map<String, EyeCandyProperties> elements = new HashMap<>();
+    public static Object TREE = new Object(); // Placeholder for TREE
 
     public static void register(String key, EyeCandyProperties properties) {
         elements.put(key, properties);
@@ -134,10 +138,16 @@ public class EyeCandyRegistry {
             }
         }
 
+        Identifier icon = null;
+        if (obj.has("icon")) {
+            Identifier iconItem = Identifier.parse(obj.get("icon").getAsString());
+            icon = Identifier.fromNamespaceAndPath(iconItem.getNamespace(), "item/" + iconItem.getPath());
+        }
+
         if (cluster == null && script == null) {
             throw new IllegalArgumentException("Invalid eye-candy json: " + key);
         } else {
-            return new EyeCandyProperties(Text.translatable(obj.get("name").getAsString()), cluster, script, voxelShape);
+            return new EyeCandyProperties(Text.translatable(obj.get("name").getAsString()), cluster, script, voxelShape, icon);
         }
     }
 }

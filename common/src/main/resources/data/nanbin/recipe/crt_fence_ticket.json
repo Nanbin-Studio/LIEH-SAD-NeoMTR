@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:crt_fence_1",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "nanbin:crt_fence_ticket",
+    "count": 1
+  }
+}

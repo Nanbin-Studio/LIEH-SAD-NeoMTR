@@ -4,19 +4,20 @@ import cn.zbx1425.sowcer.batch.BatchManager;
 import cn.zbx1425.sowcer.batch.BatchType;
 import cn.zbx1425.sowcer.batch.EnqueueProp;
 import cn.zbx1425.sowcer.batch.ShaderProp;
+import cn.zbx1425.sowcer.math.Matrix4f;
 import cn.zbx1425.sowcer.model.Model;
 import cn.zbx1425.sowcer.model.VertArrays;
 import cn.zbx1425.sowcer.util.AttrUtil;
 import cn.zbx1425.sowcer.util.DrawContext;
-// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
 import cn.zbx1425.sowcer.vertex.HackGlState;
-// import cn.zbx1425.sowcer.vertex.VertAttrState;
-import cn.zbx1425.sowcer.math.Matrix4f;
 import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
 import cn.zbx1425.sowcerext.reuse.ModelManager;
 import net.minecraft.resources.Identifier;
 
 import java.io.Closeable;
+
+// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
+// import cn.zbx1425.sowcer.vertex.VertAttrState;
 
 public class ModelCluster implements Closeable {
 
@@ -55,6 +56,24 @@ public class ModelCluster implements Closeable {
         this.translucentParts = translucentParts;
     }
 
+    /**
+     * A cluster that only carries the CPU side models, for the per-render-type (submit node) path.
+     * No GPU buffers are created; only {@link #enqueueOpaqueBlaze} and
+     * {@link #enqueueTranslucentBlaze} are meaningful on the result.
+     */
+    public static ModelCluster forSubmit(RawModel source) {
+        final RawModel opaque = new RawModel();
+        final RawModel translucent = new RawModel();
+        for (RawMesh mesh : source.meshList.values()) {
+            if (mesh.materialProp.translucent) {
+                translucent.append(mesh);
+            } else {
+                opaque.append(mesh);
+            }
+        }
+        return new ModelCluster(null, opaque, null, translucent);
+    }
+
     public void enqueueOpaqueGl(BatchManager batchManager, Matrix4f pose, int light, DrawContext drawContext) {
         // KHRDebug.glDebugMessageInsert(KHRDebug.GL_DEBUG_SOURCE_APPLICATION, KHRDebug.GL_DEBUG_TYPE_MARKER,
         //        0, KHRDebug.GL_DEBUG_SEVERITY_NOTIFICATION, "RenderOptimized " + (source.sourceLocation == null ? "unknown" : source.sourceLocation.toString()));
@@ -87,8 +106,8 @@ public class ModelCluster implements Closeable {
 
     @Override
     public void close(){
-        uploadedOpaqueParts.close();
-        uploadedTranslucentParts.close();
+        if (uploadedOpaqueParts != null) uploadedOpaqueParts.close();
+        if (uploadedTranslucentParts != null) uploadedTranslucentParts.close();
         if (modelManager != null) {
             if (opaqueModel != null) modelManager.closeModel(opaqueModel);
             if (translucentModel != null) modelManager.closeModel(translucentModel);

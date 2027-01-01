@@ -65,7 +65,7 @@ public class ItemPSDAPGBase extends ItemWithCreativeTabBase implements IBlock {
 			}
 
 			if (type.isPSD) {
-				world.setBlockAndUpdate(newPos.above(2), BlockPSDTop.getActualState(world, newPos.above(2)));
+				world.setBlockAndUpdate(newPos.above(2), getTopState(world, newPos.above(2)));
 			}
 		}
 
@@ -78,7 +78,11 @@ public class ItemPSDAPGBase extends ItemWithCreativeTabBase implements IBlock {
 		tooltipAdder.accept(Text.translatable(type.isLift ? type.isOdd ? "tooltip.mtr.railway_sign_odd" : "tooltip.mtr.railway_sign_even" : "tooltip.mtr." + item.getSerializedName()).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
 	}
 
-	private BlockState getBlockStateFromItem() {
+	protected BlockState getTopState(Level world, BlockPos pos) {
+		return BlockPSDTop.getActualState(world, pos);
+	}
+
+	protected BlockState getBlockStateFromItem() {
 		switch (type) {
 			case PSD_1:
                 return switch (item) {

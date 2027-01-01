@@ -42,6 +42,7 @@ public final class ClientData {
 	public static final SignalBlocks SIGNAL_BLOCKS = new SignalBlocks();
 	public static final Map<UUID, Boolean> OCCUPIED_RAILS = new HashMap<>();
 	public static final Map<BlockPos, Map<BlockPos, Rail>> RAILS = new HashMap<>();
+	public static List<Rail> PREVIEW_RAILS = new ArrayList<>();
 	public static final Set<TrainClient> TRAINS = new HashSet<>();
 	public static final List<DataConverter> RAIL_ACTIONS = new ArrayList<>();
 	public static final Map<Long, Set<ScheduleEntry>> SCHEDULES_FOR_PLATFORM = new HashMap<>();
@@ -337,14 +338,6 @@ public final class ClientData {
 	private static <U, V> void clearAndAddAll(Map<U, V> target, Map<U, V> source) {
 		target.clear();
 		target.putAll(source);
-	}
-
-	public static void dismountClientPlayer() {
-		final LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null) return;
-		final UUID uuid = player.getUUID();
-		TRAINS.forEach(train -> train.vehicleRidingClient.stopRiding(uuid));
-		LIFTS.forEach(lift -> lift.stopRidingClient(uuid));
 	}
 
 	private static TrainClient getTrainById(long id) {

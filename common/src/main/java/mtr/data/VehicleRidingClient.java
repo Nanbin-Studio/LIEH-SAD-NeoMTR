@@ -5,7 +5,6 @@ import mtr.MTRClient;
 import mtr.RegistryClient;
 import mtr.client.ClientData;
 import mtr.client.VehiclePlayerMovementTracker;
-import mtr.util.Utilities;
 import mtr.render.TrainRendererBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,7 +15,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public class VehicleRidingClient {
@@ -191,10 +193,6 @@ public class VehicleRidingClient {
 
 	public void updateRiderPercentages(UUID uuid, float percentageX, float percentageZ) {
 		riderRatioPosNew.get(uuid).set(percentageX, 0, percentageZ);
-	}
-
-	public boolean isRiding(UUID uuid) {
-		return ridingEntities.contains(uuid);
 	}
 
 	public float getPercentageX(UUID uuid) {

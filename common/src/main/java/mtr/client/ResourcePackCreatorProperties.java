@@ -9,13 +9,17 @@ import mtr.MTR;
 import mtr.data.EnumHelper;
 import mtr.data.IGui;
 import mtr.data.TransportMode;
-import mtr.util.UtilitiesClient;
 import mtr.model.ModelTrainBase;
-import net.minecraft.util.Util;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -304,7 +308,7 @@ public class ResourcePackCreatorProperties implements IResourcePackCreatorProper
 	public void render(PoseStack matrices, int currentCar, int trainCars, boolean head1IsFront, float leftDoorValue, float rightDoorValue, boolean opening, int light) {
 		if (model != null) {
 			final Minecraft minecraft = Minecraft.getInstance();
-			final MultiBufferSource.BufferSource immediate = minecraft.renderBuffers().bufferSource();
+			final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 			model.render(matrices, immediate, null, texture == null ? Identifier.parse("mtr:textures/block/white.png") : texture, light, leftDoorValue, rightDoorValue, opening, currentCar, trainCars, head1IsFront, true, false, true, false);
 			immediate.endBatch();
 		}
@@ -374,7 +378,7 @@ public class ResourcePackCreatorProperties implements IResourcePackCreatorProper
 			zipOutputStream.close();
 			fileOutputStream.close();
 
-			Util.getPlatform().openFile(resourcePackDirectory);
+			UtilitiesClient.openFile(resourcePackDirectory);
 		} catch (Exception e) {
 			MTR.LOGGER.error("Failed to export resource pack!", e);
 		}

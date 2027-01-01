@@ -1,6 +1,8 @@
 package mtr;
 
 import cn.zbx1425.mtrsteamloco.Main;
+import mtr.CreativeModeTabs;
+import mtr.Blocks;
 import mtr.fabric.CompatPacketRegistry;
 import mtr.item.ItemBlockEnchanted;
 import mtr.item.ItemWithCreativeTabBase;
@@ -30,7 +32,11 @@ public class MTRFabric implements ModInitializer {
 	public void onInitialize() {
 		MTR.init(MTRFabric::registerItem, MTRFabric::registerBlock, MTRFabric::registerBlockItem, MTRFabric::registerEnchantedBlock, MTRFabric::registerBlockEntityType, MTRFabric::registerEntityType, MTRFabric::registerSoundEvent, MTRFabric::registerDataComponentType);
 		Main.init(REGISTRY_NTE);
+		com.lx862.jcm.mod.JCM.init();
+		top.mcmtr.mod.Init.init();
 		PACKET_REGISTRY.commitCommon();
+
+
 	}
 
 	private static void registerItem(String path, BrandNewEpicRegistryObject<Item> item) {

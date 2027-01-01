@@ -22,6 +22,9 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
 	api "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
 	api "com.terraformersmc:modmenu:${rootProject.mod_menu_version}"
+	implementation "de.javagl:obj:+"
+
+	annotationProcessor 'systems.manifold:manifold-preprocessor:+'
 
 	common(project(path: ":common")) { transitive false }
 	shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
@@ -40,6 +43,10 @@ processResources {
 	}
 }
 
+tasks.withType(JavaCompile) {
+	options.compilerArgs += ['-Xplugin:Manifold', '-AMC_VERSION=' + rootProject.minecraft_version_int]
+}
+
 static boolean matchInnerClass(String path, String... names) {
 	names.any { name -> path.startsWith(name) }
 }
@@ -50,8 +57,8 @@ shadowJar {
 	relocate "javax.servlet", "mtr.libraries.javax.servlet"
 	relocate "org.eclipse", "mtr.libraries.org.eclipse"
 
-	relocate 'de.javagl', 'vendor.cn.zbx1425.sowcerext.de.javagl'
 	// relocate 'org.mozilla', 'vendor.cn.zbx1425.mtrsteamloco.org.mozilla'
+          relocate 'de.javagl', 'cn.zbx1425.mtrsteamloco.vendor.de.javagl'
 
 	from project.configurations.clothConfigJar.files.collect {
 		return zipTree(it).matching { filter ->
@@ -91,21 +98,22 @@ tasks.register("moveFabricBuilds") {
 		}
 		copy {
 			from "build/libs"
-			include "*${rootProject.minecraft_version}.jar"
+			include "*${rootProject.minecraft_version}-dev-shadow.jar"
 			into "../build/release"
-			rename "(.+)", "${rootProject.variation_header}-\$1"
+			rename { fileName -> "${rootProject.variation_header}-${fileName.replace("-dev-shadow", "")}" }
 		}
 		if (rootProject.variation == "normal") {
 			copy {
 				from "build/libs"
+				include "*${rootProject.minecraft_version}-dev-shadow.jar"
 				into "../build/latest"
-				rename { fileName -> "NeoMTR-${fileName.replace(rootProject.mod_version, "latest")}" }
+				rename { fileName -> "NeoMTR-${fileName.replace(rootProject.mod_version, "latest").replace("-dev-shadow", "")}" }
 			}
 			copy {
 				from "build/libs"
 				include "*${rootProject.minecraft_version}-dev-shadow.jar"
 				into "../build/libs"
-				rename "(.+)", "NeoMTR-\$1"
+				rename { fileName -> "NeoMTR-${fileName.replace("-dev-shadow", "")}" }
 			}
 		}
 	}

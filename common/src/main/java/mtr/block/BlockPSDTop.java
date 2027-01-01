@@ -16,7 +16,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -170,7 +173,11 @@ public class BlockPSDTop extends BlockDirectionalMapper implements EntityBlockMa
 	public static class TileEntityPSDTop extends TileEntityRouteBase {
 
 		public TileEntityPSDTop(BlockPos pos, BlockState state) {
-			super(BlockEntityTypes.PSD_TOP_TILE_ENTITY.get(), pos, state);
+			this(BlockEntityTypes.PSD_TOP_TILE_ENTITY.get(), pos, state);
+		}
+
+		public TileEntityPSDTop(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+			super(type, pos, state);
 		}
 	}
 

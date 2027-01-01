@@ -2,7 +2,6 @@ package cn.zbx1425.mtrsteamloco.gui;
 
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.game.TrainVirtualDrive;
-import com.mojang.blaze3d.vertex.*;
 import mtr.KeyMappings;
 import mtr.MTRClient;
 import mtr.mappings.Text;
@@ -36,22 +35,14 @@ public class VirtualDriveOverlay {
     public static void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaT) {
         if (TrainVirtualDrive.activeTrain == null) return;
         TrainVirtualDrive train = TrainVirtualDrive.activeTrain;
-        final LocalPlayer player = Minecraft.getInstance().player;
-        if (!train.vehicleRidingClient.isRiding(player.getUUID())) {
-            // It gets into this situation somehow from timing issue? Not understanding why yet
-            TrainVirtualDrive.stopDriving();
-            return;
-        }
 
         final int PADDING = 24;
         final int GAUGE_SIZE = 96;
         Font font = Minecraft.getInstance().font;
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(0, guiGraphics.guiHeight());
-        final float vdGuiScale = (float) Math.round((Minecraft.getInstance().getWindow().getHeight() * 0.35f) / (PADDING + GAUGE_SIZE))
-            / Minecraft.getInstance().getWindow().getGuiScale();
-        guiGraphics.pose().scale(vdGuiScale, vdGuiScale);
 
+        final LocalPlayer player = Minecraft.getInstance().player;
         final int currentRidingCar = Mth.clamp(
                 (int) Math.floor(train.vehicleRidingClient.getPercentageZ(player.getUUID())),
                 0, train.trainCars - 1);

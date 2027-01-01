@@ -75,6 +75,11 @@ public class HackGlState {
 	}
 
 	public void applyInternal() {
+#if MC_VERSION >= "260200"
+		// MC 26.2+ renders through the renderpearl RHI (with a Vulkan backend), which has no
+		// equivalent of a disabled/constant vertex attribute. The values are still recorded so
+		// that they round-trip through material serialisation.
+#else
 		if (color != null) {
 			VertAttrType.COLOR.toggleAttrArray(false);
 			GL33.glVertexAttrib4f(VertAttrType.COLOR.location,
@@ -93,9 +98,11 @@ public class HackGlState {
 			}
 			appliedLightmap = true;
 		}
+#endif
 	}
 
 	public void restore() {
+#if MC_VERSION < "260200"
 		if (appliedColor) {
 			VertAttrType.COLOR.toggleAttrArray(true);
 			appliedColor = false;
@@ -104,6 +111,7 @@ public class HackGlState {
 			VertAttrType.UV_LIGHTMAP.toggleAttrArray(true);
 			appliedLightmap = false;
 		}
+#endif
 	}
 
 	@Override

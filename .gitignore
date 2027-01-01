@@ -46,3 +46,11 @@ version.js
 /build.properties
 
 .cursor/rules/
+# local scratch and diagnostic outputs
+/.jc2/
+/.jc3/
+/.portscratch/
+/.map-port-backup/
+/*.log
+*.log
+/dist/

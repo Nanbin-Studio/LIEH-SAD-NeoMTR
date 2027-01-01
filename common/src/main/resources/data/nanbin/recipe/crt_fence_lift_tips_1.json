@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:crt_fence_1",
+    "nanbin:crt_lift_tips"
+  ],
+  "result": {
+    "id": "nanbin:crt_fence_lift_tips_1",
+    "count": 1
+  }
+}

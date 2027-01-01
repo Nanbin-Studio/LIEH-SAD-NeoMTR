@@ -5,15 +5,15 @@ license = "MIT"
 [[mods]]
 modId = "mtr"
 version = "${version}"
-displayName = "NeoMTR"
-authors = "Jonathan Ho & Zbx1425"
+displayName = "LIEH-NeoMTR"
+authors = "Jonathan Ho & Zbx1425 & AmberFrost & LIEH-SAD & jh1145"
 description = "A Minecraft mod that adds automated train systems into the game."
 logoFile = "icon.png"
 
 [[dependencies.mtr]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.1,26.1.2]"
+versionRange = "[26.1,26.3]"
 ordering = "NONE"
 side = "BOTH"
 
@@ -22,3 +22,9 @@ config = "mtr.mixins.json"
 
 [[mixins]]
 config = "mtrsteamloco.mixins.json"
+
+[[mixins]]
+config = "jsblock-common.mixins.json"
+
+[[mixins]]
+config = "msd.mixins.json"

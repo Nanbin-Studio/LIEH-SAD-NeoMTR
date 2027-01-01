@@ -6,10 +6,10 @@ import mtr.data.DataConverter;
 import mtr.data.IGui;
 import mtr.data.LiftClient;
 import mtr.data.NameColorDataBase;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
 import mtr.packet.PacketTrainDataGuiClient;
 import mtr.render.RenderTrains;
+import mtr.screen.base.MTRScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 

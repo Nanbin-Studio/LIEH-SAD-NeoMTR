@@ -12,7 +12,11 @@ import mtr.client.IDrawing;
 import mtr.render.MoreRenderLayers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;

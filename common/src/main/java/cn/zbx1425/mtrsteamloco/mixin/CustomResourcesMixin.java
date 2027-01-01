@@ -33,11 +33,14 @@ public class CustomResourcesMixin {
 
     @Inject(at = @At("HEAD"), method = "reload(Lnet/minecraft/server/packs/resources/ResourceManager;)V")
     private static void reloadHead(ResourceManager manager, CallbackInfo ci) {
+#if MC_VERSION < "260200"
         ContextCapability.checkContextVersion();
         String glVersionStr = "OpenGL " + ContextCapability.contextVersion / 10 + "."
                 + ContextCapability.contextVersion % 10;
         Main.LOGGER.info("NTE detected " + glVersionStr + (ContextCapability.isGL4ES ? " (GL4ES)." : "."));
-
+#else
+        Main.LOGGER.info("NTE detected the renderpearl rendering backend.");
+#endif
         GlStateTracker.capture();
         MtrModelRegistryUtil.loadingErrorList.clear();
         MtrModelRegistryUtil.resourceManager = manager;
@@ -51,7 +54,7 @@ public class CustomResourcesMixin {
     private static void reloadTail(ResourceManager manager, CallbackInfo ci) {
         CustomResources.resetComponents();
         if (!MtrModelRegistryUtil.loadingErrorList.isEmpty()) {
-            Minecraft.getInstance().setScreen(ErrorScreen.createScreen(MtrModelRegistryUtil.loadingErrorList, Minecraft.getInstance().screen));
+            Minecraft.getInstance().setScreenAndShow(ErrorScreen.createScreen(MtrModelRegistryUtil.loadingErrorList, UtilitiesClient.getScreen(Minecraft.getInstance())));
         }
         GlStateTracker.restore();
 

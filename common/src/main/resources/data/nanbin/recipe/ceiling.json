@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "#c:iron_ingots",
+    "G": "#c:glowstone_dusts"
+  },
+  "pattern": [
+    "IGI",
+    "GIG",
+    "IGI"
+  ],
+  "result": {
+    "id": "nanbin:ceiling",
+    "count": 32
+  }
+}

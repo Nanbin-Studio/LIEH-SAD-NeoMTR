@@ -10,6 +10,41 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public interface Blocks {
 
+#if MC_VERSION >= "260200"
+	// MC 26.3 replaced the individual dyed block constants with ColorCollection holders.
+	static Block whiteWool() {
+		return net.minecraft.world.level.block.Blocks.WOOL.white();
+	}
+
+	static Block whiteConcrete() {
+		return net.minecraft.world.level.block.Blocks.CONCRETE.white();
+	}
+
+	static Block whiteConcretePowder() {
+		return net.minecraft.world.level.block.Blocks.CONCRETE_POWDER.white();
+	}
+
+	static Block whiteStainedGlass() {
+		return net.minecraft.world.level.block.Blocks.STAINED_GLASS.white();
+	}
+#else
+	static Block whiteWool() {
+		return net.minecraft.world.level.block.Blocks.WHITE_WOOL;
+	}
+
+	static Block whiteConcrete() {
+		return net.minecraft.world.level.block.Blocks.WHITE_CONCRETE;
+	}
+
+	static Block whiteConcretePowder() {
+		return net.minecraft.world.level.block.Blocks.WHITE_CONCRETE_POWDER;
+	}
+
+	static Block whiteStainedGlass() {
+		return net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS;
+	}
+#endif
+
 	BrandNewEpicRegistryObject<Block> APG_DOOR = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockAPGDoor(createProperties(resourceKey)));
 	BrandNewEpicRegistryObject<Block> APG_GLASS = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockAPGGlass(createProperties(resourceKey)));
 	BrandNewEpicRegistryObject<Block> APG_GLASS_END = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockAPGGlassEnd(createProperties(resourceKey)));
@@ -119,8 +154,8 @@ public interface Blocks {
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_CLAY = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.CLAY)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_COAL_ORE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.COAL_ORE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_COBBLESTONE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.COBBLESTONE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_CONCRETE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_POWDER = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_CONCRETE_POWDER)));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, whiteConcrete())));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_POWDER = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, whiteConcretePowder())));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_CRACKED_STONE_BRICKS = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_DARK_PRISMARINE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.DARK_PRISMARINE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_DIORITE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.DIORITE)));
@@ -139,11 +174,11 @@ public interface Blocks {
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_QUARTZ_PILLAR = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.QUARTZ_PILLAR)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_SMOOTH_QUARTZ = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_SMOOTH_STONE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_STONE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_SNOW_BLOCK = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_WOOL)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_STAINED_GLASS = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorGlass(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS)));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_SNOW_BLOCK = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, whiteWool())));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_STAINED_GLASS = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorGlass(copyProperties(resourceKey, whiteStainedGlass())));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_STONE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.STONE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_STONE_BRICKS = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.STONE_BRICKS)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_WOOL = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_WOOL)));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_WOOL = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColor(copyProperties(resourceKey, whiteWool())));
 
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_ANDESITE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.ANDESITE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_BEDROCK_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.STONE)));
@@ -154,8 +189,8 @@ public interface Blocks {
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_CLAY_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.CLAY)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_COAL_ORE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.COAL_ORE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_COBBLESTONE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.COBBLESTONE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_CONCRETE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_POWDER_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_CONCRETE_POWDER)));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, whiteConcrete())));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_CONCRETE_POWDER_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, whiteConcretePowder())));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_CRACKED_STONE_BRICKS_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_DARK_PRISMARINE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.DARK_PRISMARINE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_DIORITE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.DIORITE)));
@@ -173,11 +208,11 @@ public interface Blocks {
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_QUARTZ_PILLAR_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.QUARTZ_PILLAR)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_SMOOTH_QUARTZ_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_SMOOTH_STONE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_STONE)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_SNOW_BLOCK_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_WOOL)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_STAINED_GLASS_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorGlassSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS).noOcclusion()));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_SNOW_BLOCK_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, whiteWool())));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_STAINED_GLASS_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorGlassSlab(copyProperties(resourceKey, whiteStainedGlass()).noOcclusion()));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_STONE_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.STONE)));
 	BrandNewEpicRegistryObject<Block> STATION_COLOR_STONE_BRICKS_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.STONE_BRICKS)));
-	BrandNewEpicRegistryObject<Block> STATION_COLOR_WOOL_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.WHITE_WOOL)));
+	BrandNewEpicRegistryObject<Block> STATION_COLOR_WOOL_SLAB = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationColorSlab(copyProperties(resourceKey, whiteWool())));
 
 	BrandNewEpicRegistryObject<Block> STATION_NAME_ENTRANCE = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationNameEntrance(createProperties(resourceKey).requiresCorrectToolForDrops().strength(2).noOcclusion()));
 	BrandNewEpicRegistryObject<Block> STATION_NAME_TALL_BLOCK = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockStationNameTallBlock(createProperties(resourceKey)));
@@ -200,11 +235,14 @@ public interface Blocks {
 	BrandNewEpicRegistryObject<Block> TRAIN_REDSTONE_SENSOR = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockTrainRedstoneSensor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_STONE)));
 	BrandNewEpicRegistryObject<Block> TRAIN_SCHEDULE_SENSOR = new BrandNewEpicRegistryObject<>(resourceKey -> new BlockTrainScheduleSensor(copyProperties(resourceKey, net.minecraft.world.level.block.Blocks.SMOOTH_STONE)));
 
+	// forceSolidOn: railway facilities such as rail nodes have empty or thin collision shapes, which
+	// makes vanilla fluid flow treat them as replaceable and destroy them (see FlowingFluid#canHoldAnyFluid,
+	// which relies on BlockState#blocksMotion).
 	static BlockBehaviour.Properties createProperties(ResourceKey<Block> resourceKey) {
-		return BlockBehaviour.Properties.of().setId(resourceKey);
+		return BlockBehaviour.Properties.of().setId(resourceKey).forceSolidOn();
 	}
 
 	static BlockBehaviour.Properties copyProperties(ResourceKey<Block> resourceKey, Block block) {
-		return BlockBehaviour.Properties.ofFullCopy(block).setId(resourceKey);
+		return BlockBehaviour.Properties.ofFullCopy(block).setId(resourceKey).forceSolidOn();
 	}
 }

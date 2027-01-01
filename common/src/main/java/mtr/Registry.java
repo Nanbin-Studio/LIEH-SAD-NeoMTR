@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.nio.file.Path;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -32,8 +33,16 @@ public class Registry {
 		throw new AssertionError();
 	}
 
+	/**
+	 * @return the root directory of the running game (the client run directory, or the server directory)
+	 */
 	@ExpectPlatform
-	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block block) {
+	public static Path getGameDirectory() {
+		throw new AssertionError();
+	}
+
+	@ExpectPlatform
+	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block... block) {
 		throw new AssertionError();
 	}
 
@@ -59,6 +68,11 @@ public class Registry {
 
 	@ExpectPlatform
 	public static void registerNetworkReceiver(Identifier resourceLocation, NetworkUtilities.PacketCallback packetCallback) {
+		throw new AssertionError();
+	}
+
+	@ExpectPlatform
+	public static void registerNetworkReceiverS2C(Identifier resourceLocation, Consumer<FriendlyByteBuf> consumer) {
 		throw new AssertionError();
 	}
 

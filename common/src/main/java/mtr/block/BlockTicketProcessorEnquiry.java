@@ -1,8 +1,8 @@
 package mtr.block;
 
-import mtr.sound.SoundEvents;
 import mtr.data.TicketSystem;
 import mtr.mappings.Text;
+import mtr.sound.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;

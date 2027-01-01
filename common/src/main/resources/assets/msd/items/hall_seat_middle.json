@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "msd:item/hall_seat_middle/hall_seat_middle_hold_1"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "msd:item/hall_seat_middle/hall_seat_middle_hold_2"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "msd:item/hall_seat_middle/hall_seat_middle_hold_3"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "msd:item/hall_seat_middle/hall_seat_middle_hold_1"
+    }
+  }
+}

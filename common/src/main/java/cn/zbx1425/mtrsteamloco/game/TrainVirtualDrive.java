@@ -3,17 +3,16 @@ package cn.zbx1425.mtrsteamloco.game;
 import cn.zbx1425.mtrsteamloco.network.PacketVirtualDrive;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import mtr.MTR;
 import mtr.client.ClientData;
 import mtr.data.RailwayDataCoolDownModule;
 import mtr.data.TrainClient;
 import mtr.mappings.Text;
 import mtr.path.PathData;
 import mtr.render.RenderTrains;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -167,7 +166,7 @@ public class TrainVirtualDrive extends TrainClient {
         float targetPatternSpeed = vdMaxSpeed;
         float effectiveLimit = vdMaxSpeed;
         atpTargetDistance = distances.getLast();
-        double lookAheadDistance = Math.max(300, Math.pow(vdMaxSpeed, 2) / (2 * accelerationConstant));
+        double lookAheadDistance = Math.max(300, Math.pow(speed, 2) / (2 * accelerationConstant));
         for (int i = getIndex(railProgress - spacing * trainCars, true);
             i < path.size() && (i == 0 || distances.get(i - 1) < railProgress + lookAheadDistance); i++) {
             PathData pathSeg = path.get(i);

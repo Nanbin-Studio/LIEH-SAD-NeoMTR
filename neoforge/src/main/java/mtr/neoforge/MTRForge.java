@@ -3,6 +3,7 @@ package mtr.neoforge;
 import cn.zbx1425.mtrsteamloco.neoforge.ClientProxy;
 import cn.zbx1425.mtrsteamloco.neoforge.RegistriesWrapperImpl;
 import mtr.*;
+import mtr.client.Config;
 import mtr.client.CustomResources;
 import mtr.item.ItemBlockEnchanted;
 import mtr.item.ItemWithCreativeTabBase;
@@ -10,6 +11,7 @@ import mtr.mappings.BlockEntityMapper;
 import mtr.block.behaviour.BlockItemDecorator;
 import mtr.neoforge.mappings.ForgeUtilities;
 import mtr.render.RenderDrivingOverlay;
+import net.neoforged.fml.loading.FMLPaths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -30,7 +32,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -52,6 +53,8 @@ public class MTRForge {
 	static {
 		MTR.init(MTRForge::registerItem, MTRForge::registerBlock, MTRForge::registerBlockItem, MTRForge::registerEnchantedBlock, MTRForge::registerBlockEntityType, MTRForge::registerEntityType, MTRForge::registerSoundEvent, MTRForge::registerDataComponentType);
 		cn.zbx1425.mtrsteamloco.Main.init(REGISTRY_NTE);
+		com.lx862.jcm.mod.JCM.init();
+		top.mcmtr.mod.Init.init();
 	}
 
 	public MTRForge(IEventBus eventBus) {
@@ -62,30 +65,46 @@ public class MTRForge {
 		DATA_COMPONENT_TYPES.register(eventBus);
 		SOUND_EVENTS.register(eventBus);
 		REGISTRY_NTE.registerAllDeferred(eventBus);
+		com.Nanbin.Registry.neoforge.NanbinRegistryImpl.registerAllDeferred(eventBus);
+		com.lx862.jcm.loader.neoforge.JCMRegistryImpl.registerAllDeferred(eventBus);
+		top.mcmtr.loader.neoforge.MSDRegistryImpl.registerAllDeferred(eventBus);
 
 		ForgeUtilities.registerCreativeModeTabsToDeferredRegistry(CREATIVE_MODE_TABS);
 		CREATIVE_MODE_TABS.register(eventBus);
 
-		eventBus.register(MTRModEventBusListeners.class);
+		eventBus.register(MTRModEventBus.class);
 		eventBus.register(ForgeUtilities.RegisterCreativeTabs.class);
-		NeoForge.EVENT_BUS.register(MTRForgeEventBusListeners.class);
 		NeoForge.EVENT_BUS.register(RegistryImpl.ServerForgeEventBusListener.class);
+		NeoForge.EVENT_BUS.register(com.lx862.jcm.loader.neoforge.JCMRegistryImpl.ServerForgeEventBusListener.class);
+		NeoForge.EVENT_BUS.register(top.mcmtr.loader.neoforge.MSDRegistryImpl.ServerForgeEventBusListener.class);
 
 		if (FMLEnvironment.getDist().isClient()) {
 			MTRClient.init();
 			cn.zbx1425.mtrsteamloco.MainClient.init();
+			com.lx862.jcm.mod.JCMClient.initializeClient();
+			top.mcmtr.mod.InitClient.init();
+			top.mcmtr.mod.packet.MSDNetworking.setupPacketClient();
 
 			ForgeUtilities.renderGameOverlayAction((guiGraphics) -> {
 				RenderDrivingOverlay.render((GuiGraphicsExtractor) guiGraphics);
+				cn.zbx1425.mtrsteamloco.gui.RailPreviewOverlay.render((GuiGraphicsExtractor) guiGraphics);
 			});
 			NeoForge.EVENT_BUS.register(ForgeUtilities.Events.class);
 			eventBus.register(ForgeUtilities.ClientsideEvents.class);
 			NeoForge.EVENT_BUS.register(RegistryClientImpl.ClientForgeEventBusListener.class);
 			eventBus.register(RegistryClientImpl.ClientModEventBusListener.class);
 
+			// JCM
+			NeoForge.EVENT_BUS.register(com.lx862.jcm.loader.neoforge.JCMRegistryClientImpl.ClientForgeEventBusListener.class);
+			eventBus.register(com.lx862.jcm.loader.neoforge.JCMRegistryClientImpl.ClientModEventBusListener.class);
+
 			// NTE
 			NeoForge.EVENT_BUS.register(ClientProxy.ForgeEventBusListener.class);
 			eventBus.register(ClientProxy.ModEventBusListener.class);
+
+			// MSD
+			NeoForge.EVENT_BUS.register(top.mcmtr.loader.neoforge.MSDRegistryClientImpl.ClientForgeEventBusListener.class);
+			top.mcmtr.loader.neoforge.MSDRegistryClientImpl.registerAllDeferred(eventBus);
 
 			ClientProxy.registerConfigScreen();
 		}
@@ -157,10 +176,11 @@ public class MTRForge {
 		SOUND_EVENTS.register(path, () -> soundEvent);
 	}
 
-	private static class MTRModEventBusListeners {
+	private static class MTRModEventBus {
 
 		@SubscribeEvent
 		public static void onClientSetupEvent(FMLClientSetupEvent event) {
+			Config.initialize(FMLPaths.GAMEDIR.get());
 			ForgeUtilities.registerTextureStitchEvent(textureAtlas -> {
 				if (((TextureAtlas) textureAtlas).location().getPath().equals("textures/atlas/blocks.png")) {
 					CustomResources.reload(Minecraft.getInstance().getResourceManager());
@@ -172,14 +192,6 @@ public class MTRForge {
 		public static void registerPayloadHandlers(final RegisterPayloadHandlersEvent event) {
 			PayloadRegistrar registrar = event.registrar("1");
 			MTRForge.PACKET_REGISTRY.commit(registrar);
-		}
-	}
-
-	private static class MTRForgeEventBusListeners {
-
-		@SubscribeEvent
-		public static void registerCommands(final RegisterCommandsEvent event) {
-			MTRCommands.register(event.getDispatcher());
 		}
 	}
 

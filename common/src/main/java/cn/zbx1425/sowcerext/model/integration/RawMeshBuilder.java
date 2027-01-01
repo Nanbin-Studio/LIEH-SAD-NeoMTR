@@ -1,10 +1,10 @@
 package cn.zbx1425.sowcerext.model.integration;
 
 import cn.zbx1425.sowcer.batch.MaterialProp;
+import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcerext.model.Face;
 import cn.zbx1425.sowcerext.model.RawMesh;
 import cn.zbx1425.sowcerext.model.Vertex;
-import cn.zbx1425.sowcer.math.Vector3f;
 import net.minecraft.resources.Identifier;
 
 import java.util.stream.IntStream;

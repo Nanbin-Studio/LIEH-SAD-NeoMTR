@@ -4,8 +4,9 @@ import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.data.RailExtraSupplier;
 import cn.zbx1425.mtrsteamloco.data.RailModelRepeater;
 import io.netty.buffer.Unpooled;
-import mtr.data.*;
-import net.minecraft.core.BlockPos;
+import mtr.data.MessagePackHelper;
+import mtr.data.Rail;
+import mtr.data.RailType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
 import org.msgpack.core.MessagePacker;
@@ -59,6 +60,9 @@ public abstract class RailMixin implements RailExtraSupplier {
 
     @Override
     public List<RailModelRepeater> getRepeaters() {
+        if (mtrnte$repeaters == null) {
+            mtrnte$repeaters = new ArrayList<>(Collections.singletonList(new RailModelRepeater()));
+        }
         return mtrnte$repeaters;
     }
 
@@ -91,15 +95,15 @@ public abstract class RailMixin implements RailExtraSupplier {
     private void toMessagePack(MessagePacker messagePacker, CallbackInfo ci) throws IOException {
         messagePacker.packString("vertical_curve_radius").packFloat(verticalCurveRadius);
 
-        if (mtrnte$repeaters.size() == 1 && mtrnte$repeaters.getFirst().isLegacyCompatible()) {
-            messagePacker.packString("model_key").packString(mtrnte$repeaters.getFirst().getPrimaryModelTypeKey());
+        if (getRepeaters().size() == 1 && getRepeaters().getFirst().isLegacyCompatible()) {
+            messagePacker.packString("model_key").packString(getRepeaters().getFirst().getPrimaryModelTypeKey());
             messagePacker.packString("is_secondary_dir").packBoolean(isSecondaryDir);
         } else {
-            messagePacker.packString("model_key").packString(mtrnte$repeaters.isEmpty()
-                ? "null" : mtrnte$repeaters.getFirst().getPrimaryModelTypeKey());
+            messagePacker.packString("model_key").packString(getRepeaters().isEmpty()
+                ? "null" : getRepeaters().getFirst().getPrimaryModelTypeKey());
             messagePacker.packString("is_secondary_dir").packBoolean(isSecondaryDir);
-            messagePacker.packString("repeaters").packArrayHeader(mtrnte$repeaters.size());
-            for (RailModelRepeater repeater : mtrnte$repeaters) {
+            messagePacker.packString("repeaters").packArrayHeader(getRepeaters().size());
+            for (RailModelRepeater repeater : getRepeaters()) {
                 repeater.toMessagePack(messagePacker);
             }
         }
@@ -107,7 +111,7 @@ public abstract class RailMixin implements RailExtraSupplier {
 
     @Inject(method = "messagePackLength", at = @At("TAIL"), cancellable = true, remap = false)
     private void messagePackLength(CallbackInfoReturnable<Integer> cir) {
-        if (mtrnte$repeaters.size() == 1 && mtrnte$repeaters.getFirst().isLegacyCompatible()) {
+        if (getRepeaters().size() == 1 && getRepeaters().getFirst().isLegacyCompatible()) {
             cir.setReturnValue(cir.getReturnValue() + 3);
         } else {
             cir.setReturnValue(cir.getReturnValue() + 4);
@@ -129,13 +133,11 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Inject(method = "writePacket", at = @At("TAIL"))
     private void toPacket(FriendlyByteBuf packet, CallbackInfo ci) {
         if (!Main.enableRegistry) return;
-        if(mtrnte$repeaters == null) { // FIXME: This shouldn't be null...
-            mtrnte$repeaters = new ArrayList<>(Collections.singletonList(new RailModelRepeater()));
-        }
+        List<RailModelRepeater> repeaters = getRepeaters();
         packet.writeFloat(verticalCurveRadius);
         packet.writeBoolean(isSecondaryDir);
-        packet.writeVarInt(mtrnte$repeaters.size());
-        for (RailModelRepeater repeater : mtrnte$repeaters) {
+        packet.writeVarInt(repeaters.size());
+        for (RailModelRepeater repeater : repeaters) {
             repeater.writePacket(packet);
         }
     }

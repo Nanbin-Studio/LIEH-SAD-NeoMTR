@@ -1,5 +1,7 @@
 package mtr.model;
 
+import mtr.util.UtilitiesClient;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mtr.MTRClient;
@@ -13,7 +15,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -69,7 +75,7 @@ public abstract class ModelTrainBase extends EntityModel<EntityRenderState> impl
 
 			if (renderDetails) {
 				final TrainClient train = data instanceof TrainClient ? (TrainClient) data : null;
-				final MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
+				final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 				final Route thisRoute = train == null ? null : train.getThisRoute();
 				final Route nextRoute = train == null ? null : train.getNextRoute();
 				final Station thisStation = train == null ? null : train.getThisStation();

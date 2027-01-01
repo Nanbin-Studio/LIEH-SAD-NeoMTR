@@ -15,7 +15,11 @@ import mtr.util.Utilities;
 import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -69,7 +73,7 @@ public class RenderLiftPanel<T extends BlockLiftPanelBase.TileEntityLiftPanel1Ba
 			// Floor Number
 			poseStack.pushPose();
 			poseStack.translate(0, 0, (isFlat ? 0.4375F : 0.25F) - SMALL_OFFSET * 2);
-			final MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
+			final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 			IDrawing.drawStringWithFont(new MatrixStackWrapper.PoseStack(poseStack), textRenderer, immediate, ClientData.DATA_CACHE.requestLiftFloorText(state.linkedPosition)[0], HorizontalAlignment.CENTER, VerticalAlignment.CENTER, 0, -0.47F, 0.1875F, 0.1875F, 1, ARGB_BLACK, false, MAX_LIGHT_GLOWING, null, new IDrawing.TextDrawingCallback.World());
 			immediate.endBatch();
 			poseStack.popPose();

@@ -7,15 +7,19 @@ import cn.zbx1425.mtrsteamloco.render.RenderUtil;
 import cn.zbx1425.mtrsteamloco.render.ShadersModHandler;
 import cn.zbx1425.mtrsteamloco.render.rail.RailRenderDispatcher;
 import cn.zbx1425.mtrsteamloco.render.scripting.ScriptContextManager;
+import cn.zbx1425.sowcer.math.Matrix4f;
 import cn.zbx1425.sowcer.util.GlStateTracker;
 import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
 import com.mojang.blaze3d.vertex.PoseStack;
-import cn.zbx1425.sowcer.math.Matrix4f;
 import mtr.data.Rail;
 import mtr.render.RenderTrains;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.level.Level;
@@ -42,17 +46,31 @@ public class RenderTrainsMixin {
 
         if (ShadersModHandler.checkAndResetShaderStateChanged()) {
             MainClient.modelManager.reUploadAllModels();
+            // Rail chunks also keep (or drop) their CPU-side copy depending on whether a pack draws.
+            MainClient.railRenderDispatcher.clearRail();
         }
 
         Profiler.get().popPush("NTERailwayData");
         Matrix4f viewMatrix = new Matrix4f(matrices.last().pose());
         MainClient.railRenderDispatcher.prepareDraw();
-        if (ClientConfig.getRailRenderLevel() >= 2) {
-            GlStateTracker.capture();
-            MainClient.railRenderDispatcher.drawRailsAndHousekeep(Minecraft.getInstance().level, MainClient.drawScheduler.batchManager, viewMatrix);
-            MainClient.drawScheduler.commitRaw(MainClient.drawContext);
-
-            GlStateTracker.restore();
+        MainClient.drawContext.drawWithBlaze = !ClientConfig.useRenderOptimization() || !ShadersModHandler.canUseCustomShader();
+        MainClient.drawContext.sortTranslucentFaces = ClientConfig.translucentSort;
+        BufferSourceProxy vertexConsumersProxy = new BufferSourceProxy(vertexConsumers);
+        final int railRenderLevel = ClientConfig.getRailRenderLevel();
+        if (railRenderLevel >= 2) {
+            if (ShadersModHandler.isShaderPackInUse()) {
+                // Replay the baked rail chunks through the vanilla render types, with the vertices
+                // moved into camera space so the submit node's own pose can stay identity.
+                final var cameraPos = mtr.util.UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).position();
+                final Matrix4f cameraMatrix = new Matrix4f();
+                cameraMatrix.translate((float) -cameraPos.x, (float) -cameraPos.y, (float) -cameraPos.z);
+                MainClient.railRenderDispatcher.drawRails(Minecraft.getInstance().level, MainClient.drawScheduler.batchManager, vertexConsumersProxy, viewMatrix, cameraMatrix);
+            } else {
+                GlStateTracker.capture();
+                MainClient.railRenderDispatcher.drawRails(Minecraft.getInstance().level, MainClient.drawScheduler.batchManager, viewMatrix);
+                MainClient.drawScheduler.commitRaw(MainClient.drawContext);
+                GlStateTracker.restore();
+            }
             if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) && !Minecraft.getInstance().showOnlyReducedInfo()) {
                 MainClient.railRenderDispatcher.drawBoundingBoxes(matrices, vertexConsumers.getBuffer(RenderTypes.lines()));
             }
@@ -60,9 +78,6 @@ public class RenderTrainsMixin {
             MainClient.railRenderDispatcher.drawRailNodes(Minecraft.getInstance().level, MainClient.drawScheduler, viewMatrix);
         }
 
-        MainClient.drawContext.drawWithBlaze = !ClientConfig.useRenderOptimization();
-        MainClient.drawContext.sortTranslucentFaces = ClientConfig.translucentSort;
-        BufferSourceProxy vertexConsumersProxy = new BufferSourceProxy(vertexConsumers);
         MainClient.drawScheduler.commit(vertexConsumersProxy, MainClient.drawContext);
         vertexConsumersProxy.commit();
 
@@ -77,8 +92,8 @@ public class RenderTrainsMixin {
     }
 
     @Inject(at = @At("HEAD"), cancellable = true,
-            method = "renderRailStandard(Lnet/minecraft/world/level/Level;Lmtr/data/Rail;FZFLjava/lang/String;FFFF)V")
-    private static void renderRailStandard(Level world, Rail rail, float yOffset, boolean renderColors, float railWidth, String texture, float u1, float v1, float u2, float v2, CallbackInfo ci) {
+            method = "renderRailStandard(Lnet/minecraft/world/level/Level;Lmtr/data/Rail;FZFLjava/lang/String;FFFFI)V")
+private static void renderRailStandard(Level world, Rail rail, float yOffset, boolean renderColors, float railWidth, String texture, float u1, float v1, float u2, float v2, int color, CallbackInfo ci) {
         if (ClientConfig.getRailRenderLevel() == 0) {
             ci.cancel();
             return;

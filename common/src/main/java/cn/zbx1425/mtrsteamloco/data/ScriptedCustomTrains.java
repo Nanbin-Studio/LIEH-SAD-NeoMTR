@@ -2,16 +2,19 @@ package cn.zbx1425.mtrsteamloco.data;
 
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.render.integration.MtrModelRegistryUtil;
-import cn.zbx1425.mtrsteamloco.render.scripting.train.ScriptedTrainRenderer;
 import cn.zbx1425.mtrsteamloco.render.scripting.ScriptHolder;
+import cn.zbx1425.mtrsteamloco.render.scripting.train.ScriptedTrainRenderer;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import mtr.client.*;
-import mtr.util.UtilitiesClient;
+import mtr.client.ICustomResources;
+import mtr.client.IResourcePackCreatorProperties;
+import mtr.client.TrainClientRegistry;
+import mtr.client.TrainProperties;
 import mtr.render.TrainRendererBase;
+import mtr.util.UtilitiesClient;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 

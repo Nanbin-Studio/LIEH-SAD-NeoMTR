@@ -18,7 +18,6 @@ import org.msgpack.value.Value;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 public class Depot extends AreaBase implements IReducedSaveData {
 
@@ -308,6 +307,7 @@ public class Depot extends AreaBase implements IReducedSaveData {
 				MTR.LOGGER.error("[NeoMTR] Failed to generate path {}", (name.isEmpty() ? "" : "for " + name), e);
 			}
 		});
+		thread.setDaemon(true);
 		callback.accept(thread);
 		thread.start();
 	}

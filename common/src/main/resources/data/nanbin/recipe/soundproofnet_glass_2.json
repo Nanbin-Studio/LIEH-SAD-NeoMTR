@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:soundproofnet_glass"
+  ],
+  "result": {
+    "id": "nanbin:soundproofnet_glass_2",
+    "count": 1
+  }
+}

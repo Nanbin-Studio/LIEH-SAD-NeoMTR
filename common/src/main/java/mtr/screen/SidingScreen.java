@@ -1,7 +1,6 @@
 package mtr.screen;
 
 import com.google.gson.JsonObject;
-import mtr.util.Icons;
 import mtr.Patreon;
 import mtr.client.ClientData;
 import mtr.client.IDrawing;
@@ -9,9 +8,10 @@ import mtr.client.TrainClientRegistry;
 import mtr.client.TrainProperties;
 import mtr.data.*;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.packet.IPacket;
 import mtr.packet.PacketTrainDataGuiClient;
+import mtr.util.Icons;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;

@@ -1,6 +1,5 @@
 package cn.zbx1425.mtrsteamloco.mixin;
 
-import cn.zbx1425.mtrsteamloco.render.integration.DynamicTrainModelLoader;
 import com.google.gson.JsonObject;
 import mtr.client.DoorAnimationType;
 import mtr.client.DynamicTrainModel;

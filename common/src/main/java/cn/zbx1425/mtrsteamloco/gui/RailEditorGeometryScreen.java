@@ -9,12 +9,15 @@ import mtr.block.BlockFreeNode;
 import mtr.block.BlockNode;
 import mtr.client.ClientData;
 import mtr.client.IDrawing;
-import mtr.data.*;
-import mtr.screen.base.MTRScreen;
+import mtr.data.Rail;
+import mtr.data.RailAngle;
+import mtr.data.RailCalculator;
+import mtr.data.TransportMode;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.packet.PacketTrainDataGuiClient;
 import mtr.screen.WidgetBetterTextField;
+import mtr.screen.base.MTRScreen;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -472,15 +475,15 @@ public class RailEditorGeometryScreen extends MTRScreen {
                 double L = pickedRail.getLength();
                 double maxRadius = (H == 0) ? 0 : (H * H + L * L) / (H * 4.0);
                 if (newRadius < maxRadius) {
-                    radiusInput.setTextColor(0xFFE0E0E0);
+                    radiusInput.setTextColor(0xE0E0E0);
                 } else {
-                    radiusInput.setTextColor(0xFFEEEE00);
+                    radiusInput.setTextColor(0xEEEE00);
                 }
                 extra.setVerticalCurveRadius(newRadius);
                 sendRailUpdate();
                 btnSaveToTool.active = batchEnabled && toolRadius != newRadius;
             } catch (NumberFormatException e) {
-                radiusInput.setTextColor(0xFFFF0000);
+                radiusInput.setTextColor(0xFF0000);
             }
         });
     }
@@ -613,7 +616,7 @@ public class RailEditorGeometryScreen extends MTRScreen {
     @Override
     public void onClose() {
         saveNodeAngleIfChanged();
-        this.minecraft.setScreen(null);
+        this.minecraft.setScreenAndShow(null);
     }
 
     @Override

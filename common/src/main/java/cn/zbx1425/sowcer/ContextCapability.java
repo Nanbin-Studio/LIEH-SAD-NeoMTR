@@ -1,12 +1,15 @@
 package cn.zbx1425.sowcer;
 
 import cn.zbx1425.mtrsteamloco.Main;
+
+#if MC_VERSION < "260200"
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryStack;
 
 import java.util.Locale;
+#endif
 
 public class ContextCapability {
 
@@ -16,6 +19,16 @@ public class ContextCapability {
 
     public static boolean isGL4ES = false;
 
+#if MC_VERSION >= "260200"
+    static {
+        // MC 26.2+ creates its window through SDL and renders through the renderpearl RHI
+        // (OpenGL or Vulkan). Instanced drawing is expressed in the vertex format, and there is
+        // no GLFW context to promote or probe.
+        contextVersion = 46;
+        supportVertexAttribDivisor = true;
+        isGL4ES = false;
+    }
+#else
     public static long createWindow(int width, int height, CharSequence title, long monitor, long share) {
         GLFWErrorCallback callback = GLFW.glfwSetErrorCallback(null);
         long window = 0;
@@ -52,4 +65,5 @@ public class ContextCapability {
         String glVersionStr = GL33.glGetString(GL33.GL_VERSION);
         isGL4ES = glVersionStr != null && glVersionStr.toLowerCase(Locale.ROOT).contains("gl4es");
     }
+#endif
 }

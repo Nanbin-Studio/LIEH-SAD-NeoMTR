@@ -9,6 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +38,10 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 		this.railType = railType;
 	}
 
+	public RailType getRailType() {
+		return railType;
+	}
+
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag) {
 		if (isConnector && railType != null && railType.canAccelerate) {
@@ -49,7 +54,7 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 	protected void onConnect(Level world, ItemStack stack, TransportMode transportMode, BlockState stateStart, BlockState stateEnd, BlockPos posStart, BlockPos posEnd, RailAngle facingStart, RailAngle facingEnd, Player player, RailwayData railwayData) {
 		if (railType.hasSavedRail && (railwayData.hasSavedRail(posStart) || railwayData.hasSavedRail(posEnd))) {
 			if (player != null) {
-				player.sendOverlayMessage(Text.translatable("gui.mtr.platform_or_siding_exists"));
+				player.sendOverlayMessage(Component.translatable("gui.mtr.platform_or_siding_exists"));
 			}
 		} else {
 			final boolean isValidContinuousMovement;
@@ -87,6 +92,11 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 			final boolean goodRadius = rail1.goodRadius() && rail2.goodRadius();
 			final boolean isValid = rail1.isValid() && rail2.isValid();
 
+			// Only prevent actual rail creation if Shift is held
+			if (player instanceof ServerPlayer && player.isShiftKeyDown()) {
+				return; // Do not create actual rails
+			}
+
 			if (goodRadius && isValid && isValidContinuousMovement) {
 				((RailExtraSupplier)rail1).setIsSecondaryDir(true);
 				((RailExtraSupplier)rail2).setIsSecondaryDir(false);
@@ -97,7 +107,7 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 				world.setBlockAndUpdate(posEnd, stateEnd.setValue(BlockNode.IS_CONNECTED, true));
 				PacketTrainDataGuiServer.createRailS2C(world, transportMode, posStart, posEnd, rail1, rail2, newId);
 			} else if (player != null) {
-				player.sendOverlayMessage(Text.translatable(isValidContinuousMovement ? goodRadius ? "gui.mtr.invalid_orientation" : "gui.mtr.radius_too_small" : "gui.mtr.cable_car_invalid_orientation"));
+				player.sendOverlayMessage(Component.translatable(isValidContinuousMovement ? goodRadius ? "gui.mtr.invalid_orientation" : "gui.mtr.radius_too_small" : "gui.mtr.cable_car_invalid_orientation"));
 			}
 		}
 	}

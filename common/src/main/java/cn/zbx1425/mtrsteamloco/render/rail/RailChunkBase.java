@@ -94,6 +94,19 @@ public abstract class RailChunkBase implements Closeable {
     }
     public abstract void enqueue(BatchManager batchManager, ShaderProp shaderProp);
 
+    /**
+     * Queues the chunk for the per-render-type path used while a shader pack draws. Only mesh based
+     * chunks keep a CPU side model; instanced chunks are never selected while a pack is active.
+     *
+     * @param cameraMatrix world to camera translation, so the vertices come out camera relative
+     */
+    public void enqueueBlaze(cn.zbx1425.sowcerext.model.integration.BufferSourceProxy vertexConsumers, Matrix4f cameraMatrix) {
+    }
+
+
+
+
+
     @Override
     public void close() {
 

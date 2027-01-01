@@ -1,6 +1,7 @@
 package cn.zbx1425.sowcerext.model.loader;
 
 import cn.zbx1425.sowcer.batch.MaterialProp;
+import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcerext.model.Face;
 import cn.zbx1425.sowcerext.model.RawMesh;
 import cn.zbx1425.sowcerext.model.RawModel;
@@ -8,7 +9,6 @@ import cn.zbx1425.sowcerext.model.Vertex;
 import cn.zbx1425.sowcerext.reuse.AtlasManager;
 import cn.zbx1425.sowcerext.util.Logging;
 import cn.zbx1425.sowcerext.util.ResourceUtil;
-import cn.zbx1425.sowcer.math.Vector3f;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.commons.lang3.StringUtils;

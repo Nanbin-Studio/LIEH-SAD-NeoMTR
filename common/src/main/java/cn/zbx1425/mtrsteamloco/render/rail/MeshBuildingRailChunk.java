@@ -14,7 +14,12 @@ import cn.zbx1425.sowcer.model.VertArrays;
 // import cn.zbx1425.sowcer.vertex.VertAttrSrc;
 // import cn.zbx1425.sowcer.vertex.VertAttrState;
 // import cn.zbx1425.sowcer.vertex.VertAttrType;
+import cn.zbx1425.mtrsteamloco.MainClient;
 import cn.zbx1425.sowcer.vertex.HackGlState;
+import cn.zbx1425.sowcer.util.DrawContext;
+import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
+import cn.zbx1425.sowcerext.model.Face;
+import cn.zbx1425.sowcerext.model.RawMesh;
 import cn.zbx1425.sowcerext.model.RawModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
@@ -27,10 +32,15 @@ import java.util.Map;
 
 public class MeshBuildingRailChunk extends RailChunkBase {
 
+    private static boolean RAIL_FACE_DIAG_LOGGED = false;
+
     private final RawModel railModel;
 
     private Model uploadedCombinedModel;
     private VertArrays vertArrays;
+    /** CPU side copy replayed through the vanilla render types while a shader pack draws. */
+    private RawModel blazeCombinedModel;
+
 
     /*private static final VertAttrMapping RAIL_MAPPING = new VertAttrMapping.Builder()
             .set(VertAttrType.POSITION, VertAttrSrc.VERTEX_BUF)
@@ -89,6 +99,24 @@ public class MeshBuildingRailChunk extends RailChunkBase {
         if (uploadedCombinedModel != null) uploadedCombinedModel.close();
         uploadedCombinedModel = combinedModel.upload(BatchType.REGULAR);
         vertArrays = VertArrays.createAll(uploadedCombinedModel, BatchType.REGULAR, null);
+        blazeCombinedModel = cn.zbx1425.mtrsteamloco.render.ShadersModHandler.isShaderPackInUse() ? combinedModel.copy() : null;
+        if (blazeCombinedModel != null) {
+            if (!RAIL_FACE_DIAG_LOGGED) {
+                RAIL_FACE_DIAG_LOGGED = true;
+                int maxVerts = 0;
+                long faceCount = 0;
+                for (RawMesh mesh : combinedModel.meshList.values()) {
+                    for (Face face : mesh.faces) {
+                        maxVerts = Math.max(maxVerts, face.vertices.length);
+                        faceCount++;
+                    }
+                }
+                cn.zbx1425.mtrsteamloco.Main.LOGGER.info("[NTE] Rail chunk faces: {} total, max {} vertices per face", faceCount, maxVerts);
+            }
+            // The replay path writes triangles; make sure a polygon model cannot leak quads into it.
+            blazeCombinedModel.triangulate();
+        }
+
 
         if (yMin > yMax) yMin = yMax;
         setBoundingBox(yMin, yMax);
@@ -104,9 +132,18 @@ public class MeshBuildingRailChunk extends RailChunkBase {
         batchManager.enqueue(vertArrays, new EnqueueProp(attrState), /*ShaderProp.DEFAULT*/ shaderProp);
     }
 
+
+
+    @Override
+    public void enqueueBlaze(BufferSourceProxy vertexConsumers, Matrix4f cameraMatrix) {
+        if (blazeCombinedModel == null) return;
+        blazeCombinedModel.writeBlazeBuffer(vertexConsumers, cameraMatrix, new DrawContext());
+    }
+
     @Override
     public void close() {
         if (vertArrays != null) vertArrays.close();
         if (uploadedCombinedModel != null) uploadedCombinedModel.close();
+
     }
 }

@@ -1,5 +1,7 @@
 package mtr.data;
 
+import mtr.util.UtilitiesClient;
+
 import cn.zbx1425.mtrsteamloco.ClientConfig;
 import cn.zbx1425.mtrsteamloco.block.BlockEyeCandy;
 import cn.zbx1425.mtrsteamloco.game.TrainVirtualDrive;
@@ -57,7 +59,8 @@ public class TrainClient extends Train implements IGui {
 
 	private final Set<Runnable> trainTranslucentRenders = new HashSet<>();
 
-	private boolean trainShouldBeHiddenByVirtDriveTrain = false;
+	private boolean[] carDoorLeftOpen = new boolean[0];
+	private boolean[] carDoorRightOpen = new boolean[0];
 
 	private static final float CONNECTION_HEIGHT = 2.25F;
 	private static final float CONNECTION_Z_OFFSET = 0.5F;
@@ -77,6 +80,23 @@ public class TrainClient extends Train implements IGui {
 			double prevCarX, double prevCarY, double prevCarZ, float prevCarYaw, float prevCarPitch, float prevCarRoll,
 			boolean doorLeftOpen, boolean doorRightOpen, double realSpacing
 	) {
+		// Record which cars currently have their left/right doors open so the driving overlay can display them.
+		if (carDoorLeftOpen.length != trainCars) {
+			carDoorLeftOpen = new boolean[trainCars];
+			carDoorRightOpen = new boolean[trainCars];
+		}
+		if (ridingCar >= 0 && ridingCar < trainCars) {
+			carDoorLeftOpen[ridingCar] = doorLeftOpen;
+			carDoorRightOpen[ridingCar] = doorRightOpen;
+		}
+	}
+
+	public boolean isCarDoorLeftOpen(int car) {
+		return car >= 0 && car < carDoorLeftOpen.length && carDoorLeftOpen[car];
+	}
+
+	public boolean isCarDoorRightOpen(int car) {
+		return car >= 0 && car < carDoorRightOpen.length && carDoorRightOpen[car];
 	}
 
 	protected void renderCar(
@@ -142,8 +162,16 @@ public class TrainClient extends Train implements IGui {
 		if (world == null) {
 			return;
 		}
-		if (trainShouldBeHiddenByVirtDriveTrain) {
-			return;
+
+		// Hide trains near TrainVirtualDrive
+		if (TrainVirtualDrive.activeTrain != null && TrainVirtualDrive.activeTrain != this) {
+			for (int i = getIndex(railProgress - spacing * trainCars, true);
+				 i < path.size() && distances.get(i) < railProgress + 300; i++) {
+				if (TrainVirtualDrive.activeTrain.railAheadLookup.contains(path.get(i).startingPos.asLong())) {
+					trainSound.stopAll();
+					return;
+				}
+			}
 		}
 
 		try {
@@ -223,7 +251,7 @@ public class TrainClient extends Train implements IGui {
 						if (isShifting && !previousShifting) {
 							isSitting = !isSitting;
 						}
-						clientPlayer.setPose(isSitting && !client.gameRenderer.getMainCamera().isDetached() ? Pose.CROUCHING : Pose.STANDING);
+						clientPlayer.setPose(isSitting && !UtilitiesClient.getMainCamera(client.gameRenderer).isDetached() ? Pose.CROUCHING : Pose.STANDING);
 					}
 					previousShifting = isShifting;
 				});
@@ -406,18 +434,6 @@ public class TrainClient extends Train implements IGui {
 			trainSound.stopAll();
 			return;
 		}
-		// Hide trains near TrainVirtualDrive
-		if (TrainVirtualDrive.activeTrain != null && TrainVirtualDrive.activeTrain != this) {
-			for (int i = getIndex(railProgress - spacing * trainCars, true);
-				 i < path.size() && (i == 0 || distances.get(i - 1) < railProgress + 300); i++) {
-				if (TrainVirtualDrive.activeTrain.railAheadLookup.contains(path.get(i).startingPos.asLong())) {
-					trainShouldBeHiddenByVirtDriveTrain = true;
-					trainSound.stopAll();
-					return;
-				}
-			}
-		}
-		trainShouldBeHiddenByVirtDriveTrain = false;
 
 		final Entity camera = Minecraft.getInstance().getCameraEntity();
 		final Vec3 cameraPos = camera == null ? Vec3.ZERO : camera.position();
@@ -536,7 +552,6 @@ public class TrainClient extends Train implements IGui {
 		isOnRoute = train.isOnRoute;
 		isCurrentlyManual = train.isCurrentlyManual;
 		manualNotch = train.manualNotch;
-		departureIndex = train.departureIndex;
 	}
 
 	public final float speedChange() {

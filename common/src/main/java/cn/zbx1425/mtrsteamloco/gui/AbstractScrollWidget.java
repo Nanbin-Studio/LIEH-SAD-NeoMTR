@@ -1,11 +1,14 @@
 package cn.zbx1425.mtrsteamloco.gui;
 
+import mtr.util.UtilitiesClient;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3x2fStack;
 
 public abstract class AbstractScrollWidget extends AbstractWidget {
     private double offset;
@@ -21,7 +24,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
         boolean clickInside = this.isMouseInside(event.x(), event.y());
         boolean clickBar = this.getScrollBarVisible() && event.x() >= (double)(this.getX() + this.width) && event.x() <= (double)(this.getX() + this.width + 8) && event.y() >= (double)this.getY() && event.y() < (double)(this.getY() + this.height);
         this.setFocused(clickInside || clickBar);
-        if (clickBar && event.button() == 0) {
+        if (clickBar && UtilitiesClient.isLeftClick(event)) {
             this.holdingScrollBar = true;
             return true;
         }
@@ -30,7 +33,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (UtilitiesClient.isLeftClick(event)) {
             this.holdingScrollBar = false;
         }
         return super.mouseReleased(event);
@@ -53,7 +56,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
-        if (!this.visible || !this.isMouseInside(mouseX, mouseY)) return false;
+        if (!this.visible || !this.isFocused()) return false;
         this.setOffset(this.offset - delta * this.getScrollInterval());
         return true;
     }
@@ -63,9 +66,13 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
         if (!this.visible) {
             return;
         }
+        Matrix3x2fStack poseStack = guiGraphics.pose();
+        poseStack.pushMatrix();
         this.renderBackground(guiGraphics);
         guiGraphics.enableScissor(getX(), getY(), getX() + this.width, getY() + this.height);
+        poseStack.translate(0, (float)-this.offset);
         this.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        poseStack.popMatrix();
         guiGraphics.disableScissor();
         if (this.getScrollBarVisible()) {
             this.renderScrollBar(guiGraphics);
@@ -102,7 +109,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
 
         // FIXME:
 //        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-//        MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+//        MultiBufferSource.BufferSource buffer = UtilitiesClient.getBufferSource();
 //        Tesselator tesselator = Tesselator.getInstance();
 //        BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 //        bufferBuilder.addVertex(x1, y2, 0).setColor(128, 128, 128, 255);
@@ -124,17 +131,6 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
 
     protected boolean isMouseInside(double x, double y) {
         return x >= (double)this.getX() && x < (double)(this.getX() + this.width) && y >= (double)this.getY() && y < (double)(this.getY() + this.height);
-    }
-
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        if (!this.isActive()) return false;
-        if (super.isMouseOver(mouseX, mouseY)) return true;
-        return this.getScrollBarVisible()
-                && mouseX >= this.getX() + this.width
-                && mouseX <= this.getX() + this.width + 8
-                && mouseY >= this.getY()
-                && mouseY < this.getY() + this.height;
     }
 
     protected abstract int getContentHeight();

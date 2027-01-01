@@ -1,13 +1,21 @@
 package mtr.screen;
 
+import mtr.util.UtilitiesClient;
+
+#if MC_VERSION >= "260200"
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+#else
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.*;
+#endif
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import mtr.MTR;
 import mtr.RegistryClient;
 import mtr.client.ClientData;
 import mtr.client.IDrawing;
 import mtr.data.*;
-import mtr.mappings.*;
+import mtr.mappings.MatrixStackWrapper;
+import mtr.mappings.Text;
+import mtr.util.MapTileCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,20 +26,27 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
-import net.minecraft.world.level.levelgen.Heightmap;
+import mtr.util.Tuple;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
+import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ConcurrentModificationException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -49,6 +64,8 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 	private Tuple<Integer, Integer> drawArea1, drawArea2;
 	private MapState mapState;
 	private boolean showStations;
+	private boolean mouseDownMoved;
+	private Tuple<Double, Double> pendingMapClick;
 
 	private final TransportMode transportMode;
 	private final OnDrawCorners onDrawCorners;
@@ -56,24 +73,27 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 	private final Consumer<Long> onClickAddPlatformToRoute;
 	private final Consumer<SavedRailBase> onClickEditSavedRail;
 	private final BiFunction<Double, Double, Boolean> isRestrictedMouseArea;
-	private final ClientLevel world;
+	private final Consumer<Tuple<Double, Double>> onMapClicked; // 新增字段
 	private final LocalPlayer player;
 	private final Font textRenderer;
+	private final Map<Long, Float> tileOpacityValues = new HashMap<>();
 
 	private static final int ARGB_BLUE = 0xFF4285F4;
 	private static final int SCALE_UPPER_LIMIT = 64;
 	private static final double SCALE_LOWER_LIMIT = 1 / 128D;
+	private static final float DARKEN_MAP = 0.8F;
+	private static final float OPACITY_PER_TICK = 0.1F;
 
-	public WidgetMap(TransportMode transportMode, OnDrawCorners onDrawCorners, Runnable onDrawCornersMouseRelease, Consumer<Long> onClickAddPlatformToRoute, Consumer<SavedRailBase> onClickEditSavedRail, BiFunction<Double, Double, Boolean> isRestrictedMouseArea) {
+	public WidgetMap(TransportMode transportMode, OnDrawCorners onDrawCorners, Runnable onDrawCornersMouseRelease, Consumer<Long> onClickAddPlatformToRoute, Consumer<SavedRailBase> onClickEditSavedRail, BiFunction<Double, Double, Boolean> isRestrictedMouseArea, Consumer<Tuple<Double, Double>> onMapClicked) { // 构造函数新增参数
 		this.transportMode = transportMode;
 		this.onDrawCorners = onDrawCorners;
 		this.onDrawCornersMouseRelease = onDrawCornersMouseRelease;
 		this.onClickAddPlatformToRoute = onClickAddPlatformToRoute;
 		this.onClickEditSavedRail = onClickEditSavedRail;
 		this.isRestrictedMouseArea = isRestrictedMouseArea;
+		this.onMapClicked = onMapClicked; // 赋值新增字段
 
 		final Minecraft minecraftClient = Minecraft.getInstance();
-		world = minecraftClient.level;
 		player = minecraftClient.player;
 		textRenderer = minecraftClient.font;
 		if (player == null) {
@@ -92,21 +112,17 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 		final Tuple<Integer, Integer> topLeft = coordsToWorldPos(0, 0);
 		final Tuple<Integer, Integer> bottomRight = coordsToWorldPos(width, height);
 		final Tuple<Double, Double> mouseWorldPos = coordsToWorldPos((double) mouseX - x, mouseY - y);
-		final int increment = scale >= 1 ? 1 : (int) Math.ceil(1 / scale);
 
 		if (player != null) {
+			// Background
+			guiGraphics.fill(x, y, x + width, y + height, ARGB_BLACK);
+
+			// World map tiles (layered below the areas, saved rails, and the player indicator)
+			drawMapTiles(guiGraphics, delta, topLeft, bottomRight);
+
 			GuiElementRenderState mapRenderer = new GuiElementRenderState() {
 				@Override
 				public void buildVertices(VertexConsumer vertexConsumer) {
-					for (int i = topLeft.getA(); i <= bottomRight.getA(); i += increment) {
-						for (int j = topLeft.getB(); j <= bottomRight.getB(); j += increment) {
-							if (world != null) {
-								final int color = divideColorRGB(world.getBlockState(RailwayData.newBlockPos(i, world.getHeight(Heightmap.Types.MOTION_BLOCKING, i, j) - 1, j)).getBlock().defaultMapColor().col, 2);
-								drawRectangleFromWorldCoords(guiGraphics.pose(), vertexConsumer, i, j, i + increment, j + increment, ARGB_BLACK | color);
-							}
-						}
-					}
-
 					if (showStations) {
 						ClientData.DATA_CACHE.getPosToPlatforms(transportMode).forEach((platformPos, platforms) -> drawRectangleFromWorldCoords(guiGraphics.pose(), vertexConsumer, platformPos.getX(), platformPos.getZ(), platformPos.getX() + 1, platformPos.getZ() + 1, ARGB_WHITE));
 						for (final Station station : ClientData.STATIONS) {
@@ -153,7 +169,7 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 
 				@Override
 				public ScreenRectangle bounds() {
-					return new ScreenRectangle(0, 0, width, height);
+					return new ScreenRectangle(x, y, width, height);
 				}
 			};
 
@@ -178,7 +194,7 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 			}
 		}
 
-		final MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
+		final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 		if (showStations) {
 			for (final Station station : ClientData.STATIONS) {
 				if (canDrawAreaText(station)) {
@@ -204,6 +220,7 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+		mouseDownMoved = true;
 		if (mapState == MapState.EDITING_AREA) {
 			drawArea2 = coordsToWorldPos((int) Math.round(event.x() - x), (int) Math.round(event.y() - y));
 			if (drawArea1.getA().equals(drawArea2.getA())) {
@@ -225,23 +242,30 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 		if (mapState == MapState.EDITING_AREA) {
 			onDrawCornersMouseRelease.run();
 		}
+		if (!mouseDownMoved && pendingMapClick != null) {
+			onMapClicked.accept(pendingMapClick);
+		}
+		pendingMapClick = null;
+		mouseDownMoved = false;
 		return true;
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
 		if (isMouseOver(event.x(), event.y())) {
+			final Tuple<Double, Double> mouseWorldPos = coordsToWorldPos(event.x() - x, event.y() - y);
 			if (ClientData.hasPermission()) {
+				mouseDownMoved = false;
+				boolean isOnSavedRail = false;
 				if (mapState == MapState.EDITING_AREA) {
 					drawArea1 = coordsToWorldPos((int) (event.x() - x), (int) (event.y() - y));
 					drawArea2 = null;
 				} else if (mapState == MapState.EDITING_ROUTE) {
-					final Tuple<Double, Double> mouseWorldPos = coordsToWorldPos(event.x() - x, event.y() - y);
-					mouseOnSavedRail(mouseWorldPos, (savedRail, x1, z1, x2, z2) -> onClickAddPlatformToRoute.accept(savedRail.id), true);
+					isOnSavedRail = mouseOnSavedRail(mouseWorldPos, (savedRail, x1, z1, x2, z2) -> onClickAddPlatformToRoute.accept(savedRail.id), true);
 				} else {
-					final Tuple<Double, Double> mouseWorldPos = coordsToWorldPos(event.x() - x, event.y() - y);
-					mouseOnSavedRail(mouseWorldPos, (savedRail, x1, z1, x2, z2) -> onClickEditSavedRail.accept(savedRail), showStations);
+					isOnSavedRail = mouseOnSavedRail(mouseWorldPos, (savedRail, x1, z1, x2, z2) -> onClickEditSavedRail.accept(savedRail), showStations);
 				}
+				pendingMapClick = mapState == MapState.DEFAULT && !isOnSavedRail ? mouseWorldPos : null;
 			}
 			return true;
 		} else {
@@ -327,7 +351,8 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 		this.showStations = showStations;
 	}
 
-	private void mouseOnSavedRail(Tuple<Double, Double> mouseWorldPos, MouseOnSavedRailCallback mouseOnSavedRailCallback, boolean isPlatform) {
+	private boolean mouseOnSavedRail(Tuple<Double, Double> mouseWorldPos, MouseOnSavedRailCallback mouseOnSavedRailCallback, boolean isPlatform) {
+		final boolean[] found = {false};
 		try {
 			(isPlatform ? ClientData.DATA_CACHE.getPosToPlatforms(transportMode) : ClientData.DATA_CACHE.getPosToSidings(transportMode)).forEach((savedRailPos, savedRails) -> {
 				final int savedRailCount = savedRails.size();
@@ -337,6 +362,7 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 					final float top = savedRailPos.getZ() + (float) i / savedRailCount;
 					final float bottom = savedRailPos.getZ() + (i + 1F) / savedRailCount;
 					if (RailwayData.isBetween(mouseWorldPos.getA(), left, right) && RailwayData.isBetween(mouseWorldPos.getB(), top, bottom)) {
+						found[0] = true;
 						mouseOnSavedRailCallback.mouseOnSavedRailCallback(savedRails.get(i), left, top, right, bottom);
 					}
 				}
@@ -345,6 +371,7 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 		} catch (Exception e) {
 			MTR.LOGGER.error("", e);
 		}
+		return found[0];
 	}
 
 	private Tuple<Integer, Integer> coordsToWorldPos(int mouseX, int mouseY) {
@@ -400,11 +427,123 @@ public class WidgetMap implements Renderable, NarratableEntry, GuiEventListener,
 		}
 	}
 
-	private static int divideColorRGB(int color, int amount) {
-		final int r = ((color >> 16) & 0xFF) / amount;
-		final int g = ((color >> 8) & 0xFF) / amount;
-		final int b = (color & 0xFF) / amount;
-		return (r << 16) + (g << 8) + b;
+	/**
+	 * Draws the cached world map tiles that are currently visible.
+	 * <br/>
+	 * Ported from MTR 4.0's {@code MapComponent.draw} (which drew one {@code VertexBuffer} per tile), adapted to
+	 * Minecraft 26.1's GUI render states, which are backed by textures instead of vertex buffers.
+	 */
+	private void drawMapTiles(GuiGraphicsExtractor guiGraphics, float delta, Tuple<Integer, Integer> topLeft, Tuple<Integer, Integer> bottomRight) {
+		final int playerY = player == null ? 0 : player.blockPosition().getY();
+		final int minTileX = Math.floorDiv(topLeft.getA(), MapTileCache.TILE_SIZE);
+		final int maxTileX = Math.floorDiv(bottomRight.getA(), MapTileCache.TILE_SIZE);
+		final int minTileZ = Math.floorDiv(topLeft.getB(), MapTileCache.TILE_SIZE);
+		final int maxTileZ = Math.floorDiv(bottomRight.getB(), MapTileCache.TILE_SIZE);
+
+		for (int tileX = minTileX; tileX <= maxTileX; tileX++) {
+			for (int tileZ = minTileZ; tileZ <= maxTileZ; tileZ++) {
+				final long key = BlockPos.asLong(tileX, 0, tileZ);
+				final DynamicTexture texture = MapTileCache.getTile(tileX, playerY, tileZ);
+
+				if (texture == null) {
+					tileOpacityValues.remove(key);
+					continue;
+				}
+
+				final float opacity = tileOpacityValues.getOrDefault(key, 0F);
+				final float newOpacity = Math.min(1, opacity + delta * OPACITY_PER_TICK);
+				if (opacity < 1) {
+					tileOpacityValues.put(key, newOpacity);
+				}
+
+				final double screenX1 = (tileX * MapTileCache.TILE_SIZE - centerX) * scale + width / 2D;
+				final double screenZ1 = (tileZ * MapTileCache.TILE_SIZE - centerY) * scale + height / 2D;
+				final double screenSize = MapTileCache.TILE_SIZE * scale;
+
+				final double clippedX1 = Math.max(screenX1, 0);
+				final double clippedX2 = Math.min(screenX1 + screenSize, width);
+				final double clippedZ1 = Math.max(screenZ1, 0);
+				final double clippedZ2 = Math.min(screenZ1 + screenSize, height);
+
+				if (clippedX2 <= clippedX1 || clippedZ2 <= clippedZ1) {
+					continue;
+				}
+
+				final int shade = Mth.clamp(Math.round(255 * DARKEN_MAP * newOpacity), 0, 255);
+				RegistryClient.submitGuiElementRenderState(guiGraphics, new MapTileRenderState(
+						new Matrix3x2f(guiGraphics.pose()),
+						texture,
+						(float) (x + clippedX1),
+						(float) (y + clippedZ1),
+						(float) (x + clippedX2),
+						(float) (y + clippedZ2),
+						(float) ((clippedX1 - screenX1) / screenSize),
+						(float) ((clippedZ1 - screenZ1) / screenSize),
+						(float) ((clippedX2 - screenX1) / screenSize),
+						(float) ((clippedZ2 - screenZ1) / screenSize),
+						ARGB_BLACK | (shade << 16) | (shade << 8) | shade
+				));
+			}
+		}
+
+		MapTileCache.tick();
+	}
+
+	private static class MapTileRenderState implements GuiElementRenderState {
+
+		private final Matrix3x2fc pose;
+		private final TextureSetup textureSetup;
+		private final float x1;
+		private final float y1;
+		private final float x2;
+		private final float y2;
+		private final float u1;
+		private final float v1;
+		private final float u2;
+		private final float v2;
+		private final int color;
+
+		private MapTileRenderState(Matrix3x2fc pose, DynamicTexture texture, float x1, float y1, float x2, float y2, float u1, float v1, float u2, float v2, int color) {
+			this.pose = pose;
+			textureSetup = TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler());
+			this.x1 = x1;
+			this.y1 = y1;
+			this.x2 = x2;
+			this.y2 = y2;
+			this.u1 = u1;
+			this.v1 = v1;
+			this.u2 = u2;
+			this.v2 = v2;
+			this.color = color;
+		}
+
+		@Override
+		public void buildVertices(VertexConsumer vertexConsumer) {
+			vertexConsumer.addVertexWith2DPose(pose, x1, y1).setUv(u1, v1).setColor(color);
+			vertexConsumer.addVertexWith2DPose(pose, x1, y2).setUv(u1, v2).setColor(color);
+			vertexConsumer.addVertexWith2DPose(pose, x2, y2).setUv(u2, v2).setColor(color);
+			vertexConsumer.addVertexWith2DPose(pose, x2, y1).setUv(u2, v1).setColor(color);
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI_TEXTURED;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return textureSetup;
+		}
+
+		@Override
+		public @Nullable ScreenRectangle scissorArea() {
+			return null;
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			return new ScreenRectangle((int) x1, (int) y1, Math.max(1, (int) (x2 - x1)), Math.max(1, (int) (y2 - y1)));
+		}
 	}
 
 	@FunctionalInterface

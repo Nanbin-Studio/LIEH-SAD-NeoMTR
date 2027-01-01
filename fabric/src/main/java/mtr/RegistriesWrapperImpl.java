@@ -3,6 +3,8 @@ package mtr;
 
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.RegistriesWrapper;
+import cn.zbx1425.mtrsteamloco.block.BlockEyeCandy;
+import cn.zbx1425.mtrsteamloco.block.BlockItemEyeCandy;
 import mtr.item.ItemWithCreativeTabBase;
 import mtr.mappings.FabricRegistryUtilities;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -19,9 +21,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 public class RegistriesWrapperImpl implements RegistriesWrapper {
 
@@ -42,9 +48,16 @@ public class RegistriesWrapperImpl implements RegistriesWrapper {
                 .setId(ResourceKey.create(Registries.ITEM, id(path)))
                 .useBlockDescriptionPrefix();
 
-        final BlockItem blockItem = new BlockItem(block.get(), itemProperties);
+        final BlockItem blockItem = block.get() instanceof BlockEyeCandy
+                ? new BlockItemEyeCandy(block.get(), itemProperties)
+                : new BlockItem(block.get(), itemProperties);
         Registry.register(BuiltInRegistries.ITEM, id(path), blockItem);
         FabricRegistryUtilities.registerCreativeModeTab(tab.get(), blockItem);
+    }
+
+    @Override
+    public void registerCreativeModeTabStacks(CreativeModeTabs.Wrapper tab, Supplier<List<ItemStack>> stacksSupplier) {
+        FabricRegistryUtilities.registerCreativeModeTabStacks(tab.get(), stacksSupplier);
     }
 
     @Override

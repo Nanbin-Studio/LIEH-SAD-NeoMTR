@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:stone",
+    "minecraft:paper",
+    "#c:blue_dyes"
+  ],
+  "result": {
+    "count": 2,
+    "id": "nanbin:road_name_block"
+  }
+}

@@ -10,6 +10,9 @@ import cn.zbx1425.sowcerext.model.RawMesh;
 import cn.zbx1425.sowcerext.model.RawModel;
 import cn.zbx1425.sowcerext.model.integration.RawMeshBuilder;
 import cn.zbx1425.sowcerext.util.ResourceUtil;
+import com.lx862.mtrscripting.api.ClassRule;
+import com.lx862.mtrscripting.api.ScriptingControl;
+import com.lx862.mtrscripting.core.MTRClassShutter;
 import mtr.client.ClientData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -25,7 +28,26 @@ import java.util.concurrent.Future;
 
 public class ScriptHolder {
 
-    private static ExecutorService SCRIPT_THREAD = Executors.newSingleThreadExecutor();
+    private static ExecutorService SCRIPT_THREAD = newScriptThread();
+
+    /**
+     * Resource pack scripts previously had unrestricted access to every Java class, which is why a
+     * resource pack could run arbitrary code. They now go through the same class shutter as the JCM
+     * scripts; the classes NTE itself hands to scripts (models, wrappers, math helper, MTR data) are
+     * allowed explicitly.
+     */
+    private static final MTRClassShutter CLASS_SHUTTER = new MTRClassShutter();
+
+    static {
+        CLASS_SHUTTER.allowClass(
+                ClassRule.parse("cn.zbx1425.mtrsteamloco.*"),
+                ClassRule.parse("cn.zbx1425.sowcer.*"),
+                ClassRule.parse("cn.zbx1425.sowcerext.*"),
+                ClassRule.parse("cn.ussshenzhou.madparticle.*"),
+                ClassRule.parse("mtr.*"),
+                ClassRule.parse("org.mtr.*")
+        );
+    }
 
     private Scriptable scope;
     private final List<Function> createFunctions = new ArrayList<>();
@@ -49,8 +71,16 @@ public class ScriptHolder {
         this.failTime = 0;
         this.failException = null;
 
+        // Never evaluate scripts while resource pack scripting is disabled: evaluation runs the
+        // script's top level statements.
+        if (!ScriptingControl.canLoadScripts(name)) {
+            this.scope = null;
+            return;
+        }
+
         Context rhinoCtx = Context.enter();
         rhinoCtx.setLanguageVersion(Context.VERSION_ES6);
+        rhinoCtx.setClassShutter(CLASS_SHUTTER);
         try {
             scope = new ImporterTopLevel(rhinoCtx);
 
@@ -119,9 +149,11 @@ public class ScriptHolder {
                 acquireFunction("dispose", disposeFunctions);
                 acquireFunction("dispose" + contextTypeName, disposeFunctions);
             }
+        } finally {
+            // Reset in a finally block: a failing script must not leave the shared include context
+            // pointing at a Rhino context that has already been exited.
             ScriptResourceUtil.activeContext = null;
             ScriptResourceUtil.activeScope = null;
-        } finally {
             Context.exit();
         }
     }
@@ -142,10 +174,15 @@ public class ScriptHolder {
 
     public Future<?> callFunctionAsync(List<Function> functions, AbstractScriptContext scriptCtx, Runnable finishCallback) {
         if (duringFailTimeout()) return null;
+        // A resource reload is required to load scripts, so stop executing them as soon as the player
+        // switches scripting off; a holder without a scope was never loaded.
+        if (!ScriptingControl.isEnabled() || scope == null) return null;
         failTime = 0;
         return SCRIPT_THREAD.submit(() -> {
             if (Thread.currentThread().isInterrupted()) return;
             Context rhinoCtx = Context.enter();
+            rhinoCtx.setLanguageVersion(Context.VERSION_ES6);
+            rhinoCtx.setClassShutter(CLASS_SHUTTER);
             if (scriptCtx.state == null) scriptCtx.state = rhinoCtx.newObject(scope);
             try {
                 long startTime = System.nanoTime();
@@ -203,6 +240,15 @@ public class ScriptHolder {
 
     public static void resetRunner() {
         SCRIPT_THREAD.shutdownNow();
-        SCRIPT_THREAD = Executors.newSingleThreadExecutor();
+        SCRIPT_THREAD = newScriptThread();
+    }
+
+    /** Daemon worker: rendering must never keep the JVM alive after the client closes. */
+    private static ExecutorService newScriptThread() {
+        return Executors.newSingleThreadExecutor(runnable -> {
+            final Thread thread = new Thread(runnable, "NTE Scripting");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 }

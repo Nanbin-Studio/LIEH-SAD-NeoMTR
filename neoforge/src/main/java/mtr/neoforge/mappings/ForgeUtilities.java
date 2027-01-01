@@ -1,6 +1,9 @@
 package mtr.neoforge.mappings;
 
+import mtr.util.UtilitiesClient;
+
 import cn.zbx1425.mtrsteamloco.MainClient;
+import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mtr.neoforge.DeferredRegisterHolder;
 import mtr.render.RenderTrains;
@@ -15,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -26,7 +30,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 import java.util.*;
@@ -43,6 +46,7 @@ public class ForgeUtilities {
 	};
 	private static final List<Identifier> CREATIVE_TAB_ORDER = new ArrayList<>();
 	private static final Map<Identifier, CreativeModeTabWrapper> CREATIVE_TABS = new HashMap<>();
+	private static final Map<Identifier, List<Supplier<List<ItemStack>>>> CREATIVE_TAB_STACK_SUPPLIERS = new HashMap<>();
 	private static final Set<EntityRendererPair<?>> ENTITY_RENDERER_PAIRS = new HashSet<>();
 	
 	public static Supplier<CreativeModeTab> createCreativeModeTab(Identifier resourceLocation, Supplier<ItemStack> iconSupplier, String translationKey) {
@@ -57,6 +61,10 @@ public class ForgeUtilities {
 		if (CREATIVE_TABS.containsKey(resourceLocation)) {
 			CREATIVE_TABS.get(resourceLocation).items.add(item);
 		}
+	}
+
+	public static void registerCreativeModeTabStacks(Identifier resourceLocation, Supplier<List<ItemStack>> stacksSupplier) {
+		CREATIVE_TAB_STACK_SUPPLIERS.computeIfAbsent(resourceLocation, key -> new ArrayList<>()).add(stacksSupplier);
 	}
 
 	public static ResourceKey<Registry<Item>> registryGetItem() {
@@ -108,7 +116,7 @@ public class ForgeUtilities {
 
 		@SubscribeEvent
 		public static void onRenderGameOverlayEvent(RenderGuiLayerEvent.Post event) {
-			if (!event.getName().equals(VanillaGuiLayers.SCOREBOARD_SIDEBAR)) return;
+//			if (event.getLayer() != VanillaGuiLayers.SCOREBOARD_SIDEBAR) return;
 			renderGameOverlayAction.accept(event.getGuiGraphics());
 		}
 
@@ -118,8 +126,16 @@ public class ForgeUtilities {
 			matrices.pushPose();
 			final Vec3 cameraPos = event.getLevelRenderState().cameraRenderState.pos;
 			matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-			RenderTrains.render(0, matrices, Minecraft.getInstance().renderBuffers().bufferSource());
+			RenderTrains.render(0, matrices, UtilitiesClient.getBufferSource());
 			matrices.popPose();
+		}
+
+		@SubscribeEvent
+		public static void onAfterBlockEntitiesRenderLevelEvent(RenderLevelStageEvent.AfterTranslucentFeatures event) {
+			Profiler.get().popPush("NTEBlockEntities");
+			BufferSourceProxy vertexConsumersProxy = new BufferSourceProxy(UtilitiesClient.getBufferSource());
+			MainClient.drawScheduler.commit(vertexConsumersProxy, MainClient.drawContext);
+			vertexConsumersProxy.commit();
 		}
 
 		@SubscribeEvent
@@ -156,6 +172,14 @@ public class ForgeUtilities {
 			CREATIVE_TABS.forEach((resourceLocation, creativeModeTabWrapper) -> {
 				if (creativeModeTabWrapper.creativeModeTab.getDisplayName().equals(event.getTab().getDisplayName())) {
 					creativeModeTabWrapper.items.forEach(item -> event.accept(new ItemStack(item), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
+				}
+			});
+			CREATIVE_TAB_STACK_SUPPLIERS.forEach((resourceLocation, stacksSuppliers) -> {
+				CreativeModeTabWrapper creativeModeTabWrapper = CREATIVE_TABS.get(resourceLocation);
+				if (creativeModeTabWrapper != null && creativeModeTabWrapper.creativeModeTab.getDisplayName().equals(event.getTab().getDisplayName())) {
+					stacksSuppliers.forEach(stacksSupplier -> {
+						stacksSupplier.get().forEach(stack -> event.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
+					});
 				}
 			});
 		}

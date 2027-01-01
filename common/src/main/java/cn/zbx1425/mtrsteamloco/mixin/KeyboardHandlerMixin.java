@@ -1,5 +1,7 @@
 package cn.zbx1425.mtrsteamloco.mixin;
 
+import mtr.util.UtilitiesClient;
+
 import cn.zbx1425.mtrsteamloco.ClientConfig;
 import cn.zbx1425.mtrsteamloco.CustomResources;
 import cn.zbx1425.mtrsteamloco.data.EyeCandyProperties;
@@ -11,10 +13,13 @@ import cn.zbx1425.mtrsteamloco.render.scripting.train.ScriptedTrainRenderer;
 import cn.zbx1425.sowcer.util.GlStateTracker;
 import mtr.client.TrainClientRegistry;
 import mtr.data.TransportMode;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
+#if MC_VERSION < "260200"
 import org.lwjgl.glfw.GLFW;
+#endif
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,7 +36,12 @@ public class KeyboardHandlerMixin {
 
     @Inject(method = "handleDebugKeys", at = @At("HEAD"), cancellable = true)
     private void handleDebugKeysHead(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+#if MC_VERSION >= "260200"
+        // Key numbers are backend specific in 26.2+ (SDL scancodes), so use the constant.
+        if (event.key() == InputConstants.KEY_5 && ClientConfig.enableScriptDebugOverlay) {
+#else
         if (event.key() == GLFW.GLFW_KEY_5 && ClientConfig.enableScriptDebugOverlay) {
+#endif
             minecraft.execute(() -> {
                 GlStateTracker.capture();
                 MtrModelRegistryUtil.loadingErrorList.clear();
@@ -65,7 +75,7 @@ public class KeyboardHandlerMixin {
                 GlStateTracker.restore();
                 if (!MtrModelRegistryUtil.loadingErrorList.isEmpty()) {
                     minecraft.execute(() -> {
-                        minecraft.setScreen(ErrorScreen.createScreen(MtrModelRegistryUtil.loadingErrorList, minecraft.screen));
+                        minecraft.setScreenAndShow(ErrorScreen.createScreen(MtrModelRegistryUtil.loadingErrorList, UtilitiesClient.getScreen(minecraft)));
                     });
                 }
             });

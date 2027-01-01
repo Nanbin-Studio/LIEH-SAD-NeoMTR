@@ -9,6 +9,8 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import mtr.mappings.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import mtr.util.UtilitiesClient;
+import com.Nanbin.mapping.ClothConfigExtra;
 
 public final class ConfigScreen {
 
@@ -28,9 +30,9 @@ public final class ConfigScreen {
                         ClientConfig.hideRidingTrain
                 ).setSaveConsumer(checked -> ClientConfig.hideRidingTrain = checked).setDefaultValue(false).build()
         );
-        if (!ShadersModHandler.canDrawWithBuffer()) {
+        if (!ShadersModHandler.canInstance()) {
             common.addEntry(entryBuilder.startTextDescription(
-                    Text.literal("gui.mtrsteamloco.config.client.shaderactive")
+                    Text.translatable("gui.mtrsteamloco.config.client.shaderactive")
             ).build());
         }
         common.addEntry(entryBuilder
@@ -41,12 +43,21 @@ public final class ConfigScreen {
                     boolean needReload = ClientConfig.enableRail3D != checked;
                     ClientConfig.enableRail3D = checked;
                     if (needReload) {
-                        Minecraft.getInstance().levelRenderer.allChanged();
+                        UtilitiesClient.reloadChunkRendering();
                     }
                 }).setDefaultValue(true).build()
         );
         common.addEntry(entryBuilder.startTextDescription(
                         Text.translatable("gui.mtrsteamloco.config.client.rail3d.description")
+                ).build()
+        );
+        common.addEntry(ClothConfigExtra.startScreenButton(
+                entryBuilder,
+                Text.translatable("gui.mtrsteamloco.config.client.railstyle"),
+                RailStyleScreen::new
+        ).build());
+        common.addEntry(entryBuilder.startTextDescription(
+                        Text.translatable("gui.mtrsteamloco.config.client.railstyle.description")
                 ).build()
         );
         common.addEntry(entryBuilder

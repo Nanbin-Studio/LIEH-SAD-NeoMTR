@@ -1,10 +1,12 @@
 package cn.zbx1425.mtrsteamloco.render.scripting;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 public class ScriptContextManager {
 
-    public static final Map<AbstractScriptContext, ScriptHolder> livingContexts = new LinkedHashMap<>();
+    public static final Map<AbstractScriptContext, ScriptHolder> livingContexts = new HashMap<>();
 
     public static void trackContext(AbstractScriptContext context, ScriptHolder scriptHolder) {
         synchronized (livingContexts) {

@@ -3,10 +3,10 @@ package mtr.screen;
 import mtr.client.IDrawing;
 import mtr.data.IGui;
 import mtr.data.NameColorDataBase;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.packet.IPacket;
+import mtr.screen.base.MTRScreen;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 

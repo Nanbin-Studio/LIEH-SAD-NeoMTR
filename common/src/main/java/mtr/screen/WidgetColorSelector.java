@@ -1,12 +1,16 @@
 package mtr.screen;
 
+#if MC_VERSION >= "260200"
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+#else
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.*;
+#endif
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import mtr.RegistryClient;
 import mtr.client.IDrawing;
 import mtr.data.IGui;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
+import mtr.screen.base.MTRScreen;
 import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

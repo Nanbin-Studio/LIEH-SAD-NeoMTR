@@ -1,10 +1,10 @@
 package cn.zbx1425.mtrsteamloco.block;
 
-import mtr.sound.SoundEvents;
 import mtr.block.IBlock;
 import mtr.data.TicketSystem;
 import mtr.mappings.BlockDirectionalMapper;
 import mtr.mappings.Text;
+import mtr.sound.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;

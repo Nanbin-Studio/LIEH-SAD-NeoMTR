@@ -26,6 +26,12 @@ public class MainClient {
 
 	public static void init() {
 		mtr.client.CustomResources.registerReloadListener(CustomResources::init);
+		com.Nanbin.InterfaceClass.CRTSignPaddingConfig.register();
+		com.Nanbin.client.Registry.StationClient.init();
+		com.Nanbin.client.Registry.DoorClient.init();
+		com.Nanbin.client.Registry.NameClient.init();
+		com.Nanbin.client.Registry.SignClient.init();
+		com.Nanbin.client.Registry.BusClient.init();
 
 		if (Main.enableRegistry) {
 			RegistryClient.registerTileEntityRenderer(Main.BLOCK_ENTITY_TYPE_EYE_CANDY, BlockEntityEyeCandyRenderer::new);

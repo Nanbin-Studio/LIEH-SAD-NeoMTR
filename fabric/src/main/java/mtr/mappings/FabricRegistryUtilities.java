@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -33,6 +34,12 @@ public interface FabricRegistryUtilities {
 	static void registerCreativeModeTab(CreativeModeTab creativeModeTab, Item item) {
 		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, entries) -> {
 			if (tab == creativeModeTab) entries.accept(item);
+		});
+	}
+
+	static void registerCreativeModeTabStacks(CreativeModeTab creativeModeTab, Supplier<List<ItemStack>> stacksSupplier) {
+		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, entries) -> {
+			if (tab == creativeModeTab) stacksSupplier.get().forEach(entries::accept);
 		});
 	}
 

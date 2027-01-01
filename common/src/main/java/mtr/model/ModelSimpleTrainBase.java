@@ -8,7 +8,11 @@ import mtr.data.IGui;
 import mtr.mappings.MatrixStackWrapper;
 import mtr.util.UtilitiesClient;
 import net.minecraft.client.gui.Font;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 
 public abstract class ModelSimpleTrainBase<T> extends ModelTrainBase {
 

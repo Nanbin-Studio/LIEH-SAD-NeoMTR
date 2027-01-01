@@ -8,7 +8,8 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 
 import java.awt.*;
-import java.awt.image.*;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.Closeable;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;

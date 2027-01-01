@@ -49,22 +49,42 @@ public class BlockEntityEyeCandyRenderer extends BlockEntityRendererMapper<Block
         }
         if (state.prop == null) return;
 
-        // When shadow render hook is available via Iris Mixin, allow enqueue during shadow pass
-        // (the hook will commit them at the correct point). Otherwise, skip to prevent falling through to main pass.
-        if (ShadersModHandler.isRenderingShadowPass() && !ShadersModHandler.isShadowRenderHookAvailable()) return;
-
         candyPose.translate(0.5f, 0f, 0.5f);
         candyPose.translate(state.translateX, state.translateY, state.translateZ);
         candyPose.rotateY(-(float)Math.toRadians(state.blockYRotation) + (float)(Math.PI));
         candyPose.rotateX(state.rotateX);
         candyPose.rotateY(state.rotateY);
         candyPose.rotateZ(state.rotateZ);
-        if (state.prop.model != null) {
-            MainClient.drawScheduler.enqueue(state.prop.model, candyPose, state.lightToUse);
-        }
-        if (state.prop.script != null) {
-            synchronized (state.scriptContext) {
-                state.scriptContext.scriptResult.commit(MainClient.drawScheduler, candyPose, state.lightToUse);
+
+#if MC_VERSION >= "260200"
+        if (ShadersModHandler.isShaderPackInUse()) {
+            // The frame-wide draw scheduler is committed before the engine submits block entities, so
+            // the models are written into a buffer source bound to this submit's collector instead.
+            final mtr.util.MultiBufferSource buffers = mtr.util.MultiBufferSource.of(submitNodeCollector);
+            final cn.zbx1425.sowcerext.model.integration.BufferSourceProxy proxy = new cn.zbx1425.sowcerext.model.integration.BufferSourceProxy(buffers.bufferSource());
+            final cn.zbx1425.sowcer.util.DrawContext drawContext = new cn.zbx1425.sowcer.util.DrawContext();
+            if (state.prop.model != null) {
+                state.prop.model.enqueueOpaqueBlaze(proxy, candyPose, state.lightToUse, drawContext);
+                state.prop.model.enqueueTranslucentBlaze(proxy, candyPose, state.lightToUse, drawContext);
+            }
+            if (state.prop.script != null) {
+                synchronized (state.scriptContext) {
+                    state.scriptContext.scriptResult.writeBlaze(proxy, candyPose, state.lightToUse, drawContext);
+                    state.scriptContext.scriptResult.playSounds(candyPose);
+                }
+            }
+            proxy.commit();
+            buffers.flush();
+        } else
+#endif
+        {
+            if (state.prop.model != null) {
+                MainClient.drawScheduler.enqueue(state.prop.model, candyPose, state.lightToUse);
+            }
+            if (state.prop.script != null) {
+                synchronized (state.scriptContext) {
+                    state.scriptContext.scriptResult.commit(MainClient.drawScheduler, candyPose, state.lightToUse);
+                }
             }
         }
     }
@@ -86,7 +106,7 @@ public class BlockEntityEyeCandyRenderer extends BlockEntityRendererMapper<Block
         state.rotateX = blockEntity.rotateX;
         state.rotateY = blockEntity.rotateY;
         state.rotateZ = blockEntity.rotateZ;
-        state.scriptContext = blockEntity.scriptContext;
+        // state.scriptContext = blockEntity.scriptContext;
         state.blockYRotation = IBlock.getStatePropertySafe(blockEntity.getBlockState(), BlockEyeCandy.FACING).toYRot();
         state.lightToUse = blockEntity.fullLight ? LightCoordsUtil.pack(15, 15) : state.lightCoords;
 

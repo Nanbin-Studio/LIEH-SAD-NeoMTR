@@ -1,12 +1,25 @@
 package cn.zbx1425.mtrsteamloco.mixin;
 
+#if MC_VERSION < "260200"
 import cn.zbx1425.mtrsteamloco.MainClient;
 import net.minecraft.client.renderer.LevelRenderer;
-import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+#else
+import net.minecraft.client.Minecraft;
+#endif
+import org.spongepowered.asm.mixin.Mixin;
 
+#if MC_VERSION >= "260200"
+/**
+ * MC 26.3 moved the section dirty tracking off the level renderer, so the light update hook lives in
+ * {@link ClientChunkCacheMixin} instead.
+ */
+@Mixin(Minecraft.class)
+public class LevelRendererMixin {
+}
+#else
 @Mixin(value = LevelRenderer.class, priority = 100)
 public class LevelRendererMixin {
 
@@ -33,3 +46,4 @@ public class LevelRendererMixin {
     }
 
 }
+#endif

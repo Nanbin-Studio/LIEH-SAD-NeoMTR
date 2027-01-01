@@ -1,12 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "mtr",
-	"version": "${version}",
-	"name": "NeoMTR",
+	"version": "${mod_version}",
+	"name": "LIEH-NeoMTR",
 	"description": "A Minecraft mod that adds automated train systems into the game.",
 	"authors": [
 		"Jonathan Ho",
-		"Zbx1425"
+		"Zbx1425",
+		"AmberFrost",
+		"LIEH-SAD",
+		"jh1145"
 	],
 	"contact": {
 		"homepage": "https://modrinth.com/mod/neomtr",
@@ -29,10 +32,12 @@
 	"accessWidener": "mtrsteamloco.accesswidener",
 	"mixins": [
 		"mtr.mixins.json",
-		"mtrsteamloco.mixins.json"
+		"mtrsteamloco.mixins.json",
+		"jsblock-common.mixins.json",
+		"msd.mixins.json"
 	],
 	"depends": {
 		"fabric-api": "*",
-		"minecraft": ">=26.1 <=26.1.2"
+		"minecraft": ">=26.1 <=26.3"
 	}
 }

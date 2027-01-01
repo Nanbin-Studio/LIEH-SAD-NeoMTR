@@ -12,8 +12,8 @@ import mtr.client.ClientData;
 import mtr.client.IDrawing;
 import mtr.data.*;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.screen.*;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.*;
 import java.util.function.BiFunction;
+import com.Nanbin.client.Screen.TicketMachineScreen;
 
 public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 
@@ -71,9 +72,10 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 
 	public static void openDashboardScreenS2C(FriendlyByteBuf packet) {
 		final TransportMode transportMode = EnumHelper.valueOf(TransportMode.TRAIN, packet.readUtf());
+		final boolean useTimeAndWindSync = packet.readBoolean();
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof DashboardScreen)) {
-				UtilitiesClient.setScreen(Minecraft.getInstance(), new DashboardScreen(transportMode));
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof DashboardScreen)) {
+				UtilitiesClient.setScreen(Minecraft.getInstance(), new DashboardScreen(transportMode, useTimeAndWindSync));
 			}
 		});
 	}
@@ -81,7 +83,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 	public static void openRailwaySignScreenS2C(FriendlyByteBuf packet) {
 		final BlockPos pos = packet.readBlockPos();
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof RailwaySignScreen)) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof RailwaySignScreen)) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new RailwaySignScreen(pos));
 			}
 		});
@@ -90,7 +92,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 	public static void openTrainSensorScreenS2C(FriendlyByteBuf packet) {
 		final BlockPos pos = packet.readBlockPos();
 		Minecraft.getInstance().execute(() -> {
-			if (Minecraft.getInstance().level != null && !(Minecraft.getInstance().screen instanceof TrainSensorScreenBase)) {
+			if (Minecraft.getInstance().level != null && !(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof TrainSensorScreenBase)) {
 				final BlockEntity entity = Minecraft.getInstance().level.getBlockEntity(pos);
 				if (entity instanceof BlockTrainAnnouncer.TileEntityTrainAnnouncer) {
 					UtilitiesClient.setScreen(Minecraft.getInstance(), new TrainAnnouncerScreen(pos));
@@ -106,7 +108,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 	public static void openLiftTrackFloorS2C(FriendlyByteBuf packet) {
 		final BlockPos pos = packet.readBlockPos();
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof LiftTrackFloorScreen)) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof LiftTrackFloorScreen)) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new LiftTrackFloorScreen(pos));
 			}
 		});
@@ -116,17 +118,8 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 		final long id = packet.readLong();
 		Minecraft.getInstance().execute(() -> {
 			final LiftClient lift = ClientData.DATA_CACHE.liftsClientIdMap.get(id);
-			if (!(Minecraft.getInstance().screen instanceof LiftCustomizationScreen) && lift != null) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof LiftCustomizationScreen) && lift != null) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new LiftCustomizationScreen(lift));
-			}
-		});
-	}
-
-	public static void openTicketMachineScreenS2C(FriendlyByteBuf packet) {
-		final int balance = packet.readInt();
-		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof TicketMachineScreen)) {
-				UtilitiesClient.setScreen(Minecraft.getInstance(), new TicketMachineScreen(balance));
 			}
 		});
 	}
@@ -137,7 +130,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 		final int maxArrivals = packet.readInt();
 		final int linesPerArrival = packet.readInt();
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof PIDSConfigScreen)) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof PIDSConfigScreen)) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new PIDSConfigScreen(pos1, pos2, maxArrivals, linesPerArrival));
 			}
 		});
@@ -147,7 +140,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 		final BlockPos pos = packet.readBlockPos();
 
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof ArrivalProjectorConfigScreen)) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof ArrivalProjectorConfigScreen)) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new ArrivalProjectorConfigScreen(pos));
 			}
 		});
@@ -155,7 +148,7 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 
 	public static void openResourcePackCreatorScreen() {
 		Minecraft.getInstance().execute(() -> {
-			if (!(Minecraft.getInstance().screen instanceof ResourcePackCreatorScreen)) {
+			if (!(UtilitiesClient.getScreen(Minecraft.getInstance()) instanceof ResourcePackCreatorScreen)) {
 				UtilitiesClient.setScreen(Minecraft.getInstance(), new ResourcePackCreatorScreen());
 			}
 		});
@@ -413,4 +406,23 @@ public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 		RegistryClient.sendToServer(PACKET_ARRIVAL_PROJECTOR_UPDATE, packet);
 	}
 
+	public static void sendUseTimeAndWindSyncC2S(boolean useTimeAndWindSync) {
+		if (Minecraft.getInstance().level != null) {
+			final FriendlyByteBuf packet = new FriendlyByteBuf(Unpooled.buffer());
+			packet.writeBoolean(useTimeAndWindSync);
+			RegistryClient.sendToServer(PACKET_USE_TIME_AND_WIND_SYNC, packet);
+		}
+	}
+
+	public static void openTicketMachineScreenS2C(FriendlyByteBuf packet) {
+		final int balance = packet.readInt();
+		Minecraft.getInstance().execute(() -> {
+			final Minecraft minecraft = Minecraft.getInstance();
+			if (UtilitiesClient.getScreen(minecraft) instanceof TicketMachineScreen ticketMachineScreen) {
+				ticketMachineScreen.updateBalance(balance);
+			} else {
+				minecraft.setScreenAndShow(TicketMachineScreen.create(balance));
+			}
+		});
+	}
 }

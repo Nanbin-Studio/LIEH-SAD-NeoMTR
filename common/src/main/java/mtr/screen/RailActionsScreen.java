@@ -6,9 +6,9 @@ import mtr.RegistryClient;
 import mtr.client.ClientData;
 import mtr.data.IGui;
 import mtr.data.NameColorDataBase;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
 import mtr.packet.IPacket;
+import mtr.screen.base.MTRScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.FriendlyByteBuf;
 

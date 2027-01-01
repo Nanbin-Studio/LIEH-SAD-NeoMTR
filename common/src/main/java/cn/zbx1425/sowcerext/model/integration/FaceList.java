@@ -3,7 +3,11 @@ package cn.zbx1425.sowcerext.model.integration;
 import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcerext.model.Vertex;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
@@ -26,7 +30,15 @@ public class FaceList {
     }
 
     public void commit(MultiBufferSource bufferSource) {
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
+        commit(bufferSource.getBuffer(renderType));
+    }
+
+    /**
+     * Writes the queued faces into an existing vertex consumer. Used where the caller already has
+     * the consumer at hand, for instance when geometry is submitted through a submit node collector
+     * (MC 26.3 draws the GUI that way) instead of a buffer source.
+     */
+    public void commit(VertexConsumer vertexConsumer) {
         if (needSorting) {
             queuedFaces.sort((a, b) ->
                     -Float.compare(a.sortingVector.distanceSq(Vector3f.ZERO), b.sortingVector.distanceSq(Vector3f.ZERO))

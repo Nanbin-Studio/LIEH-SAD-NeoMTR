@@ -2,8 +2,8 @@ package mtr.data;
 
 import com.google.common.base.CaseFormat;
 import com.google.common.collect.Maps;
-import net.minecraft.util.Util;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.Util;
 
 import java.util.Locale;
 import java.util.Map;

@@ -1,14 +1,13 @@
 package mtr.render;
 
-import cn.zbx1425.mtrsteamloco.render.rail.RailRenderDispatcher;
+import mtr.util.UtilitiesClient;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mtr.Blocks;
-import mtr.MTR;
 import mtr.block.BlockFreeNode;
 import mtr.block.BlockNode;
 import mtr.block.IBlock;
-import mtr.client.IDrawing;
 import mtr.mappings.BlockEntityRendererMapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,13 +16,10 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,7 +50,7 @@ public class RenderFreeNode extends BlockEntityRendererMapper<BlockFreeNode.Tile
 				state.railBufferModel, new int[] {}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 		} else {
 			poseStack.translate(0.5, 0.125, 0.5);
-			poseStack.mulPose(Axis.YP.rotationDegrees(-angle + 90));
+			UtilitiesClient.rotate(poseStack, Axis.YP.rotationDegrees(-angle + 90));
 			poseStack.translate(-0.5, -0.125, -0.5);
 			submitNodeCollector.submitBlockModel(poseStack, RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
 				state.railBufferModel, new int[] {}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
@@ -85,7 +81,9 @@ public class RenderFreeNode extends BlockEntityRendererMapper<BlockFreeNode.Tile
 		}
 
 		state.shouldRender = true;
-		state.angle = blockEntity.getAngleDegrees();
+
+		// 20刻为一秒
+		state.angle = (Minecraft.getInstance().level.getGameTime() + partialTicks) * 18 % 360;
 
 		state.railBufferModel = new ArrayList<>();
 		BlockStateModel railBufferModel = Minecraft.getInstance().getModelManager().getBlockStateModelSet()

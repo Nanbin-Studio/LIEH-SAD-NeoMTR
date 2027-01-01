@@ -20,11 +20,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.nio.file.Path;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -38,8 +40,12 @@ public class RegistryImpl {
 		return FMLEnvironment.getDist().isClient();
 	}
 
-	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block block) {
-		return new BlockEntityType<>(supplier::supplier, block);
+	public static Path getGameDirectory() {
+		return FMLPaths.GAMEDIR.get();
+	}
+
+	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block... block) {
+		return new BlockEntityType<>(supplier::supplier, block[0]);
 	}
 
 	public static Supplier<CreativeModeTab> getCreativeModeTab(Identifier id, Supplier<ItemStack> supplier) {
@@ -132,4 +138,3 @@ public class RegistryImpl {
 	}
 
 }
-

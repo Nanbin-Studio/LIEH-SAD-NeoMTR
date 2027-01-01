@@ -2,12 +2,12 @@ package mtr;
 
 import com.lx862.tprobe3.config.TProbe3KillSwitch;
 import com.lx862.tprobe3.data.CompiledTrainData;
+import com.lx862.tprobe3.packet.PacketTProbeDataSender;
+import com.lx862.tprobe3.packet.TProbePackets;
 import mtr.data.*;
 import mtr.mappings.BlockEntityMapper;
 import mtr.packet.IPacket;
 import mtr.packet.PacketTrainDataGuiServer;
-import com.lx862.tprobe3.packet.PacketTProbeDataSender;
-import com.lx862.tprobe3.packet.TProbePackets;
 import mtr.servlet.Webserver;
 import mtr.sound.SoundEvents;
 import mtr.storage.RailwayDataManager;
@@ -31,13 +31,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import com.Nanbin.Init;
 
 public class MTR implements IPacket {
 
 	private static int gameTick = 0;
 
 	public static final String MOD_ID = "mtr";
-	public static final Logger LOGGER = LoggerFactory.getLogger("NeoMTR");
+	public static final Logger LOGGER = LoggerFactory.getLogger("LMTR");
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -89,7 +90,9 @@ public class MTR implements IPacket {
 		if (!Keys.LIFTS_ONLY) {
 			registerBlockItem.accept("rail", Blocks.RAIL_NODE, CreativeModeTabs.CORE);
 			registerBlockItem.accept("free_node", Blocks.FREE_NODE, CreativeModeTabs.CORE);
+
 			registerBlock.accept("boat_node", Blocks.BOAT_NODE);
+			registerItem.accept("boat_node", Items.BOAT_NODE);
 			registerBlockItem.accept("cable_car_node_lower", Blocks.CABLE_CAR_NODE_LOWER, CreativeModeTabs.CORE);
 			registerBlockItem.accept("cable_car_node_upper", Blocks.CABLE_CAR_NODE_UPPER, CreativeModeTabs.CORE);
 			registerBlockItem.accept("cable_car_node_station", Blocks.CABLE_CAR_NODE_STATION, CreativeModeTabs.CORE);
@@ -363,7 +366,6 @@ public class MTR implements IPacket {
 			registerItem.accept("tunnel_wall_creator_6_5", Items.TUNNEL_WALL_CREATOR_6_5);
 			registerItem.accept("tunnel_wall_creator_6_7", Items.TUNNEL_WALL_CREATOR_6_7);
 			registerItem.accept("tunnel_wall_creator_6_9", Items.TUNNEL_WALL_CREATOR_6_9);
-			registerItem.accept("boat_node", Items.BOAT_NODE);
 
 			registerBlockEntityType.accept("arrival_projector_1_small", BlockEntityTypes.ARRIVAL_PROJECTOR_1_SMALL_TILE_ENTITY);
 			registerBlockEntityType.accept("arrival_projector_1_medium", BlockEntityTypes.ARRIVAL_PROJECTOR_1_MEDIUM_TILE_ENTITY);
@@ -436,6 +438,7 @@ public class MTR implements IPacket {
 		Registry.registerNetworkReceiver(PACKET_ADD_BALANCE, PacketTrainDataGuiServer::receiveAddBalanceC2S);
 		Registry.registerNetworkReceiver(PACKET_PIDS_UPDATE, PacketTrainDataGuiServer::receivePIDSMessageC2S);
 		Registry.registerNetworkReceiver(PACKET_ARRIVAL_PROJECTOR_UPDATE, PacketTrainDataGuiServer::receiveArrivalProjectorMessageC2S);
+		Registry.registerNetworkReceiver(PACKET_USE_TIME_AND_WIND_SYNC, PacketTrainDataGuiServer::receiveUseTimeAndWindSyncC2S);
 		Registry.registerNetworkReceiver(PACKET_UPDATE_STATION, (minecraftServer, player, packet) -> PacketTrainDataGuiServer.receiveUpdateOrDeleteC2S(minecraftServer, player, packet, PACKET_UPDATE_STATION, railwayData -> railwayData.stations, railwayData -> railwayData.dataCache.stationIdMap, (id, transportMode) -> new Station(id), false));
 		Registry.registerNetworkReceiver(PACKET_UPDATE_PLATFORM, (minecraftServer, player, packet) -> PacketTrainDataGuiServer.receiveUpdateOrDeleteC2S(minecraftServer, player, packet, PACKET_UPDATE_PLATFORM, railwayData -> railwayData.platforms, railwayData -> railwayData.dataCache.platformIdMap, null, false));
 		Registry.registerNetworkReceiver(PACKET_UPDATE_SIDING, (minecraftServer, player, packet) -> PacketTrainDataGuiServer.receiveUpdateOrDeleteC2S(minecraftServer, player, packet, PACKET_UPDATE_SIDING, railwayData -> railwayData.sidings, railwayData -> railwayData.dataCache.sidingIdMap, null, false));
@@ -472,6 +475,7 @@ public class MTR implements IPacket {
 		Registry.registerNetworkPacket(PACKET_OPEN_RESOURCE_PACK_CREATOR_SCREEN);
 		Registry.registerNetworkPacket(PACKET_ANNOUNCE);
 		Registry.registerNetworkPacket(PACKET_GENERATE_PATH);
+		Registry.registerNetworkPacket(PACKET_RENDER_RAIL_PREVIEW);
 		Registry.registerNetworkPacket(PACKET_CREATE_RAIL);
 		Registry.registerNetworkPacket(PACKET_CREATE_SIGNAL);
 		Registry.registerNetworkPacket(PACKET_REMOVE_NODE);
@@ -588,6 +592,9 @@ public class MTR implements IPacket {
 			});
 			Registry.registerServerStoppingEvent(minecraftServer -> Webserver.stop());
 		}
+
+		// Import NeoNanbin
+		Init.init();
 	}
 
 	public static boolean isGameTickInterval(int interval) {

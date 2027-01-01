@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:purple_block"
+  ],
+  "result": {
+    "id": "nanbin:crt_purple_wall_block",
+    "count": 1
+  }
+}

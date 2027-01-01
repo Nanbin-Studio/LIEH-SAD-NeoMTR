@@ -38,6 +38,8 @@ dependencies {
 
 	forgeRuntimeLibrary project(":rhino")
 
+	annotationProcessor 'systems.manifold:manifold-preprocessor:+'
+
 	api("me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}") { transitive false }
 	api("me.shedaniel.cloth:basic-math:0.6.1") { transitive false }
 	clothConfigJar("me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}") { transitive = false }
@@ -53,6 +55,10 @@ processResources {
 	filesMatching("META-INF/neoforge.mods.toml") {
 		expand "version": project.version
 	}
+}
+
+tasks.withType(JavaCompile) {
+	options.compilerArgs += ['-Xplugin:Manifold', '-AMC_VERSION=' + rootProject.minecraft_version_int]
 }
 
 shadowJar {
@@ -101,6 +107,9 @@ tasks.register("moveForgeBuilds") {
 		delete fileTree("../build/release").matching {
 			include "**/${rootProject.variation_header}-neoforge*"
 		}
+		delete fileTree("../build/release").matching {
+			include "**/${rootProject.variation_header}-NeoMTR*"
+		}
 		delete fileTree("../build/libs").matching {
 			include "**/${rootProject.variation_header}-neoforge*"
 		}
@@ -109,21 +118,22 @@ tasks.register("moveForgeBuilds") {
 		}
 		copy {
 			from "build/libs"
-			include "*${rootProject.minecraft_version}.jar"
+			include "NeoMTR-*${rootProject.minecraft_version}.jar"
 			into "../build/release"
-			rename "(.+)", "${rootProject.variation_header}-\$1"
+			rename "NeoMTR-(.+)", "${rootProject.variation_header}-neoforge-\$1"
 		}
 		if (rootProject.variation == "normal") {
 			copy {
 				from "build/libs"
+				include "NeoMTR-*${rootProject.minecraft_version}.jar"
 				into "../build/latest"
-				rename { fileName -> "NeoMTR-${fileName.replace(rootProject.mod_version, "latest")}" }
+				rename { fileName -> "NeoMTR-neoforge-${fileName.replace("NeoMTR-", "").replace(rootProject.mod_version, "latest")}" }
 			}
 			copy {
 				from "build/libs"
-				include "*${rootProject.minecraft_version}-dev-shadow.jar"
+				include "NeoMTR-*${rootProject.minecraft_version}.jar"
 				into "../build/libs"
-				rename "(.+)", "NeoMTR-\$1"
+				rename "NeoMTR-(.+)", "${rootProject.variation_header}-neoforge-\$1"
 			}
 		}
 	}

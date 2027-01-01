@@ -1,4 +1,5 @@
 @rem
+set JAVA_HOME=C:\Users\Sadli\.jdks\ms-25.0.4.1
 @rem Copyright 2015 the original author or authors.
 @rem
 @rem Licensed under the Apache License, Version 2.0 (the "License");

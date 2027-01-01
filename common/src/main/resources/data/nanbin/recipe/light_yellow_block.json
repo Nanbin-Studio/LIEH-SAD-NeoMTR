@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:yellow_block",
+    "#c:dusts/glowstone"
+  ],
+  "result": {
+    "id": "nanbin:light_yellow_block",
+    "count": 2
+  }
+}

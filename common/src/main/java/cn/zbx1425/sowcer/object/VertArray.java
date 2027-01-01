@@ -6,7 +6,11 @@ import cn.zbx1425.sowcer.model.Mesh;
 // import cn.zbx1425.sowcer.util.GlStateTracker;
 // import cn.zbx1425.sowcer.vertex.VertAttrMapping;
 import cn.zbx1425.sowcer.vertex.HackGlState;
+#if MC_VERSION >= "260200"
+import com.mojang.renderpearl.api.commands.RenderPass;
+#else
 import com.mojang.blaze3d.systems.RenderPass;
+#endif
 // import com.mojang.blaze3d.systems.RenderSystem;
 // import net.minecraft.client.Minecraft;
 // import org.lwjgl.opengl.GL33;
@@ -74,16 +78,29 @@ public class VertArray implements Closeable {
     }
 
     public void draw(RenderPass renderPass, HackGlState hackGlState) {
+#if MC_VERSION >= "260200"
+        renderPass.setVertexBuffer(0, vertBuf.impl.slice());
+#else
         renderPass.setVertexBuffer(0, vertBuf.impl);
+#endif
         renderPass.setIndexBuffer(indexBuf.impl, indexBuf.indexType);
 
         if (hackGlState != null) hackGlState.applyLater();
 
         if (instanceBuf != null) {
             renderPass.setUniform("InstanceBuffer", instanceBuf.impl);
+#if MC_VERSION >= "260200"
+            // drawIndexed(indexCount, instanceCount, firstIndex, baseVertex, firstInstance)
+            renderPass.drawIndexed(indexBuf.vertexCount, instanceBuf.size, 0, 0, 0);
+#else
             renderPass.drawIndexed(0, 0, indexBuf.vertexCount, instanceBuf.size);
+#endif
         } else {
+#if MC_VERSION >= "260200"
+            renderPass.drawIndexed(indexBuf.vertexCount, 1, 0, 0, 0);
+#else
             renderPass.drawIndexed(0, 0, indexBuf.vertexCount, 1);
+#endif
         }
 
         if (hackGlState != null) hackGlState.restore();

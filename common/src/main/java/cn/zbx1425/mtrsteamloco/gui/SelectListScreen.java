@@ -2,17 +2,20 @@ package cn.zbx1425.mtrsteamloco.gui;
 
 import com.mojang.datafixers.util.Pair;
 import mtr.client.IDrawing;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.screen.WidgetBetterTextField;
+import mtr.screen.base.MTRScreen;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.function.Function;
 
 public abstract class SelectListScreen extends MTRScreen {

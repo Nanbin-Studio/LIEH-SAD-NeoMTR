@@ -6,7 +6,6 @@ import mtr.block.IBlock;
 import mtr.data.TransportMode;
 import mtr.mappings.BlockDirectionalMapper;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.nio.file.Path;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -37,9 +38,13 @@ public class RegistryImpl {
 		return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
 	}
 
-	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block block) {
-		return FabricBlockEntityTypeBuilder.create(supplier::supplier, block).build();
+	public static Path getGameDirectory() {
+		return FabricLoader.getInstance().getGameDir();
 	}
+
+	public static <T extends BlockEntityMapper> BlockEntityType<T> getBlockEntityType(Utilities.TileEntitySupplier<T> supplier, Block... block) {
+        return FabricBlockEntityTypeBuilder.create(supplier::supplier, block).build();
+    }
 
 	public static Supplier<CreativeModeTab> getCreativeModeTab(Identifier id, Supplier<ItemStack> supplier) {
 		return () -> FabricRegistryUtilities.createCreativeModeTab(id, supplier);
@@ -54,6 +59,10 @@ public class RegistryImpl {
 
 	public static void registerNetworkReceiver(Identifier resourceLocation, NetworkUtilities.PacketCallback packetCallback) {
 		MTRFabric.PACKET_REGISTRY.registerNetworkReceiverC2S(resourceLocation, packetCallback);
+	}
+
+	public static void registerNetworkReceiverS2C(Identifier resourceLocation, Consumer<FriendlyByteBuf> consumer) {
+		MTRFabric.PACKET_REGISTRY.registerNetworkReceiverS2C(resourceLocation, consumer);
 	}
 
 	public static void registerPlayerJoinEvent(Consumer<ServerPlayer> consumer) {

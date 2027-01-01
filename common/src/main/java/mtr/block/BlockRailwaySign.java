@@ -17,7 +17,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -32,7 +35,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 public class BlockRailwaySign extends BlockDirectionalMapper implements BlockItemDecorator, EntityBlockMapper, IBlock {
 
@@ -179,7 +183,11 @@ public class BlockRailwaySign extends BlockDirectionalMapper implements BlockIte
 		private static final String KEY_SIGN_LENGTH = "sign_length";
 
 		public TileEntityRailwaySign(int length, boolean isOdd, BlockPos pos, BlockState state) {
-			super(getType(length, isOdd), pos, state);
+			this(getType(length, isOdd), length, pos, state);
+		}
+
+		protected TileEntityRailwaySign(BlockEntityType<?> type, int length, BlockPos pos, BlockState state) {
+			super(type, pos, state);
 			signIds = new String[length];
 			selectedIds = new HashSet<>();
 		}

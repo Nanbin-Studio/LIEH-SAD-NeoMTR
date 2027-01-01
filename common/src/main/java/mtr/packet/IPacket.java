@@ -18,6 +18,7 @@ public interface IPacket {
 	Identifier PACKET_OPEN_RESOURCE_PACK_CREATOR_SCREEN = MTR.id("packet_open_resource_pack_creator_screen");
 
 	Identifier PACKET_ANNOUNCE = MTR.id("packet_announce");
+	Identifier PACKET_USE_TIME_AND_WIND_SYNC = MTR.id("packet_use_time_and_wind_sync");
 
 	Identifier PACKET_CREATE_RAIL = MTR.id("packet_create_rail");
 	Identifier PACKET_CREATE_SIGNAL = MTR.id("packet_create_signal");
@@ -65,6 +66,8 @@ public interface IPacket {
 	Identifier PACKET_UPDATE_TRAIN_SENSOR = MTR.id("packet_update_train_announcer");
 	Identifier PACKET_UPDATE_FREE_NODE = MTR.id("packet_update_free_node");
 	Identifier PACKET_UPDATE_LIFT_TRACK_FLOOR = MTR.id("packet_update_lift_track_floor");
+
+	Identifier PACKET_RENDER_RAIL_PREVIEW = MTR.id("packet_render_rail_preview");
 
 	Identifier PACKET_PROPAGATE_REPEATER_OFFSET = MTR.id("packet_propagate_repeater_offset");
 	Identifier PACKET_PROPAGATE_REPEATER_RESULT = MTR.id("packet_propagate_repeater_result");

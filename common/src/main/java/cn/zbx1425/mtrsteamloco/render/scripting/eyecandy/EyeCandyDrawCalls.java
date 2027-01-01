@@ -34,10 +34,33 @@ public class EyeCandyDrawCalls extends AbstractDrawCalls {
         for (ClusterDrawCall clusterDrawCall : drawList) {
             clusterDrawCall.commit(drawScheduler, basePose, light);
         }
+        playSounds(basePose);
+    }
+
+
+
+    public void playSounds(Matrix4f basePose) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         for (PlaySoundCall playSoundCall : soundList) {
             playSoundCall.commit(level, basePose);
+        }
+    }
+
+    /**
+     * Writes this frame's draws into the given buffer source, for the path that is bound to the
+     * current submit node collector instead of the frame-wide draw scheduler.
+     */
+    public void writeBlaze(cn.zbx1425.sowcerext.model.integration.BufferSourceProxy proxy, Matrix4f basePose, int light, cn.zbx1425.sowcer.util.DrawContext drawContext) {
+        for (ClusterDrawCall clusterDrawCall : drawList) {
+            final Matrix4f finalPose = basePose.copy();
+            finalPose.multiply(clusterDrawCall.pose);
+            final ModelCluster model = clusterDrawCall.model != null ? clusterDrawCall.model
+                    : (clusterDrawCall.modelHolder != null ? clusterDrawCall.modelHolder.getUploadedModel() : null);
+            if (model != null) {
+                model.enqueueOpaqueBlaze(proxy, finalPose, light, drawContext);
+                model.enqueueTranslucentBlaze(proxy, finalPose, light, drawContext);
+            }
         }
     }
 

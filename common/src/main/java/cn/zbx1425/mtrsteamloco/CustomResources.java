@@ -70,7 +70,7 @@ public class CustomResources {
         for (AbstractScriptContext scriptCtx : ScriptContextManager.livingContexts.keySet()) {
             if (scriptCtx instanceof EyeCandyScriptContext eyeScriptCtx) {
                 eyeScriptCtx.disposeForReload = true;
-                eyeScriptCtx.entity.scriptContext = new EyeCandyScriptContext(eyeScriptCtx.entity);
+                // eyeScriptCtx.entity.scriptContext = new EyeCandyScriptContext(eyeScriptCtx.entity);
             }
         }
 

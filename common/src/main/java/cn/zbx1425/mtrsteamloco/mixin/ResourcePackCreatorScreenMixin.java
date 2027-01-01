@@ -1,11 +1,9 @@
 package cn.zbx1425.mtrsteamloco.mixin;
 
-import cn.zbx1425.mtrsteamloco.MainClient;
-import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
+import mtr.util.UtilitiesClient;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import mtr.screen.ResourcePackCreatorScreen;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,7 +20,7 @@ public class ResourcePackCreatorScreenMixin {
     private static void render(PoseStack matrices, CallbackInfo ci) {
         if (guiCounter == 0) return;
 
-//        final MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
+//        final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 //        final BufferSourceProxy immediateProxy = new BufferSourceProxy(immediate);
 //        MainClient.drawScheduler.commit(immediateProxy, MainClient.drawContext);
 //        immediateProxy.commit();

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "nanbin:ceiling"
+  ],
+  "result": {
+    "id": "nanbin:ceiling_light",
+    "count": 1
+  }
+}

@@ -2,7 +2,7 @@ package cn.zbx1425.sowcer.util;
 
 //import com.mojang.blaze3d.shaders.ProgramManager;
 //import net.minecraft.client.renderer.ShaderInstance;
-import com.mojang.blaze3d.opengl.GlStateManager;
+
 import org.lwjgl.opengl.GL33;
 
 public class GlStateTracker {
@@ -19,9 +19,14 @@ public class GlStateTracker {
         // if (isStateProtected) throw new IllegalStateException("GlStateTracker: Nesting");
         if (isStateProtected) return;
 
+#if MC_VERSION < "260200"
         vertArrayBinding = GL33.glGetInteger(GL33.GL_VERTEX_ARRAY_BINDING);
         arrayBufBinding = GL33.glGetInteger(GL33.GL_ARRAY_BUFFER_BINDING);
         elementBufBinding = GL33.glGetInteger(GL33.GL_ELEMENT_ARRAY_BUFFER_BINDING);
+#else
+        // MC 26.2+ drives rendering through the renderpearl RHI; there is no global OpenGL
+        // binding state to snapshot (and it may not even be an OpenGL context).
+#endif
 
 //        currentShaderInstance = RenderSystem.getShader();
 

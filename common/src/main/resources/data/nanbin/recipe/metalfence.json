@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_bars",
+    "#c:ingots/iron"
+  ],
+  "result": {
+    "id": "nanbin:metalfence",
+    "count": 2
+  }
+}

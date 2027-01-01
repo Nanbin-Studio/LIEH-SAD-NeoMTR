@@ -3,6 +3,7 @@ package cn.zbx1425.mtrsteamloco.data;
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.MainClient;
 import cn.zbx1425.mtrsteamloco.render.integration.MtrModelRegistryUtil;
+import cn.zbx1425.mtrsteamloco.render.rail.RailStylePreviewModel;
 import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcerext.model.ModelCluster;
 import cn.zbx1425.sowcerext.model.RawModel;
@@ -76,6 +77,7 @@ public class RailModelRegistry {
         }
 
         MainClient.railRenderDispatcher.clearRail();
+        RailStylePreviewModel.reset();
     }
 
     private static final RailModelProperties EMPTY_PROPERTY = new RailModelProperties(

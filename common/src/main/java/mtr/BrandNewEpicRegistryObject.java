@@ -7,9 +7,9 @@ import java.util.function.Supplier;
 
 public class BrandNewEpicRegistryObject<T> implements Supplier<T> {
 
-    protected T object;
-    private final Function<ResourceKey<T>, T> function;
+    private T object;
     private ResourceKey<T> resourceKey;
+    private final Function<ResourceKey<T>, T> function;
 
     public BrandNewEpicRegistryObject(Function<ResourceKey<T>, T> function) {
         this.function = function;

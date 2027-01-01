@@ -6,6 +6,8 @@ import cn.zbx1425.mtrsteamloco.NTEClientCommand;
 import cn.zbx1425.mtrsteamloco.gui.DebugHud;
 import cn.zbx1425.mtrsteamloco.gui.ScriptDebugOverlay;
 import cn.zbx1425.mtrsteamloco.render.train.SteamSmokeParticle;
+import cn.zbx1425.mtrsteamloco.render.rail.RailStylePictureInPictureRenderer;
+import cn.zbx1425.mtrsteamloco.render.rail.RailStylePreviewState;
 import cn.zbx1425.sowcer.shader.ShaderManager;
 import mtr.MTRClient;
 import mtr.screen.ConfigScreen;
@@ -24,7 +26,7 @@ public class ClientProxy {
     }
 
     public static void registerConfigScreen() {
-        ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (modContainer, arg) -> new ConfigScreen());
+        ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (modContainer, arg) -> ConfigScreen.createScreen(arg));
     }
 
     public static class ModEventBusListener {
@@ -54,6 +56,11 @@ public class ClientProxy {
         @SubscribeEvent
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
             ShaderManager.registerPipelines(event::registerPipeline);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+            event.register(RailStylePreviewState.class, RailStylePictureInPictureRenderer::new);
         }
     }
 

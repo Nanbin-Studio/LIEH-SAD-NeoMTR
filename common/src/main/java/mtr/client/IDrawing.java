@@ -7,14 +7,18 @@ import mtr.MTR;
 import mtr.data.IGui;
 import mtr.mappings.MatrixStackWrapper;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.render.RenderTrains;
 import mtr.screen.WidgetBetterTextField;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;

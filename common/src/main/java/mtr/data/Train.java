@@ -26,7 +26,9 @@ import net.minecraft.world.phys.Vec3;
 import org.msgpack.core.MessagePacker;
 import org.msgpack.value.Value;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
 import java.util.*;
 
 public abstract class Train extends NameColorDataBase implements IPacket {
@@ -42,7 +44,6 @@ public abstract class Train extends NameColorDataBase implements IPacket {
 	protected boolean isOnRoute = false;
 	protected boolean isCurrentlyManual;
 	protected int manualNotch;
-	protected int departureIndex = -1;
 
 	public final long sidingId;
 	public final String trainId;
@@ -249,7 +250,6 @@ public abstract class Train extends NameColorDataBase implements IPacket {
 		for (int i = 0; i < ridingEntitiesCount; i++) {
 			ridingEntities.add(packet.readUUID());
 		}
-		departureIndex = packet.readVarInt();
 
 	}
 
@@ -315,7 +315,6 @@ public abstract class Train extends NameColorDataBase implements IPacket {
 		packet.writeBoolean(doorTarget);
 		packet.writeVarInt(ridingEntities.size());
 		ridingEntities.forEach(packet::writeUUID);
-		packet.writeVarInt(departureIndex);
 	}
 
 	@Override
@@ -403,8 +402,16 @@ public abstract class Train extends NameColorDataBase implements IPacket {
 		return nextStoppingIndex;
 	}
 
-	public final int getDepartureIndex() {
-		return departureIndex;
+	/**
+	 * Distance in blocks from the head of the train to the next scheduled stop point.
+	 * Positive when approaching, zero when stopped at the stop point.
+	 */
+	public final double getStoppingDistance() {
+		return nextStoppingIndex >= 0 && nextStoppingIndex < distances.size() ? distances.get(nextStoppingIndex) - railProgress : 0;
+	}
+
+	public final boolean hasUpcomingStop() {
+		return nextStoppingIndex > 0 && nextStoppingIndex < distances.size();
 	}
 
 	public final float getSpeed() {

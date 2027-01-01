@@ -9,11 +9,12 @@ import mtr.util.Utilities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
+import mtr.util.Tuple;
 
 import java.io.IOException;
 import java.util.*;
 import java.util.function.BiConsumer;
+import mtr.util.UtilitiesClient;
 
 public class RouteMapGenerator implements IGui {
 
@@ -760,7 +761,7 @@ public class RouteMapGenerator implements IGui {
 	}
 
 	private static void drawResource(NativeImage nativeImage, String resource, int x, int y, int width, int height, boolean flipX, float v1, float v2, int color, boolean useActualColor) throws IOException {
-		final NativeImage nativeImageResource = NativeImage.read(NativeImage.Format.RGBA, Utilities.getInputStream(Minecraft.getInstance().getResourceManager().getResource(MTR.id(resource))));
+		final NativeImage nativeImageResource = UtilitiesClient.readNativeImage(Utilities.getInputStream(Minecraft.getInstance().getResourceManager().getResource(MTR.id(resource))));
 		final int resourceWidth = nativeImageResource.getWidth();
 		final int resourceHeight = nativeImageResource.getHeight();
 		for (int drawX = 0; drawX < width; drawX++) {

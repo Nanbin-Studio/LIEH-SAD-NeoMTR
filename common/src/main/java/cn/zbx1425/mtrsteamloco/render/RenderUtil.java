@@ -7,7 +7,11 @@ import mtr.MTRClient;
 import mtr.data.TrainClient;
 import mtr.mappings.Text;
 import net.minecraft.client.Minecraft;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.world.entity.player.Player;
 
 import java.time.LocalTime;

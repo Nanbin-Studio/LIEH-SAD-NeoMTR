@@ -1,11 +1,15 @@
 package mtr.mappings;
 
+#if MC_VERSION < "260200"
 import com.mojang.serialization.MapCodec;
+#endif
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+#if MC_VERSION < "260200"
 import net.minecraft.world.level.block.LoomBlock;
+#endif
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class BlockDirectionalMapper extends HorizontalDirectionalBlock {
@@ -14,12 +18,14 @@ public abstract class BlockDirectionalMapper extends HorizontalDirectionalBlock 
 		super(properties);
 	}
 
+#if MC_VERSION < "260200"
 	@Override
 	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		// Currently, its only use is when the block list report is being generated.
 		// TODO: Properly implement this
 		return LoomBlock.CODEC;
 	}
+#endif
 
 	@Override
 	public final void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource randomSource) {

@@ -25,8 +25,8 @@ import java.awt.image.DataBufferByte;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.AttributedString;
-import java.util.List;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -35,6 +35,7 @@ public class ClientCache extends DataCache implements IGui {
 
 	private Font font;
 	private Font fontCjk;
+	public Font screenFont;
 
 	public final Map<Long, Map<Integer, ColorNameTuple>> stationIdToRoutes = new HashMap<>();
 
@@ -112,6 +113,7 @@ public class ClientCache extends DataCache implements IGui {
 	public void resetFonts() {
 		font = null;
 		fontCjk = null;
+		screenFont = null;
 		refreshDynamicResources();
 	}
 
@@ -324,6 +326,7 @@ public class ClientCache extends DataCache implements IGui {
 
 			final Font fontSized = font.deriveFont(Font.PLAIN, newFontSize);
 			final Font fontCjkSized = fontCjk.deriveFont(Font.PLAIN, newFontSize);
+			final Font fontScreen = screenFont.deriveFont(Font.PLAIN, newFontSize);
 
 			for (int characterIndex = 0; characterIndex < textSplit[index].length(); characterIndex++) {
 				final char character = textSplit[index].charAt(characterIndex);
@@ -410,13 +413,23 @@ public class ClientCache extends DataCache implements IGui {
 
 	private DynamicResource getResource(String key, Supplier<NativeImage> supplier, DefaultRenderingColor defaultRenderingColor) {
 		final Minecraft minecraftClient = Minecraft.getInstance();
-		if (font == null || fontCjk == null) {
+		if (font == null || fontCjk == null || screenFont == null) {
 			final ResourceManager resourceManager = minecraftClient.getResourceManager();
 			try {
 				font = Font.createFont(Font.TRUETYPE_FONT, Utilities.getInputStream(resourceManager.getResource(MTR.id("font/noto-sans-semibold.ttf"))));
+			} catch (Exception e) {
+				MTR.LOGGER.error("Failed to load the main font", e);
+			}
+			try {
 				fontCjk = Font.createFont(Font.TRUETYPE_FONT, Utilities.getInputStream(resourceManager.getResource(MTR.id("font/noto-serif-cjk-tc-semibold.ttf"))));
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to load the CJK font", e);
+			}
+			try {
+				screenFont = Font.createFont(Font.TRUETYPE_FONT, Utilities.getInputStream(resourceManager.getResource(MTR.id("font/hanyiwenhei_85w.otf"))));
+			} catch (Exception e) {
+				// The screen font is optional; fall back to the main font so text rendering still works.
+				screenFont = font;
 			}
 		}
 

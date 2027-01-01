@@ -1,7 +1,7 @@
 package mtr.block;
 
-import mtr.sound.SoundEvents;
 import mtr.data.TicketSystem;
+import mtr.sound.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;

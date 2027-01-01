@@ -1,12 +1,12 @@
 package mtr.servlet;
 
 import com.lx862.tprobe3.data.CompiledTrainData;
+import com.lx862.tprobe3.servlet.DepotServletHandler;
 import com.lx862.tprobe3.servlet.FrontendServlet;
 import mtr.MTR;
 import mtr.data.DataCache;
 import mtr.data.RailwayData;
 import mtr.data.Route;
-import com.lx862.tprobe3.servlet.DepotServletHandler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -21,12 +21,13 @@ import org.eclipse.jetty.util.resource.Resource;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.jspecify.annotations.Nullable;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
 public abstract class Webserver {
 	private static Server webServer;
@@ -71,6 +72,7 @@ public abstract class Webserver {
 		// TProbe
 		context.addServlet(FrontendServlet.class, "/tviewer/*");
 		context.addServlet(DepotServletHandler.class, "/api/tprobe/depots/*");
+		context.addServlet(MapTileServletHandler.class, "/tviewer/map/*");
 	}
 
 	public static void start(Path path) {

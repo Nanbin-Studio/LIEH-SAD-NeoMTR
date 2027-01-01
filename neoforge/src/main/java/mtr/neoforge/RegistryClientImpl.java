@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -20,12 +21,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -72,6 +76,12 @@ public class RegistryClientImpl {
 		guiGraphicsExtractor.submitGuiElementRenderState(guiElementRenderState);
 	}
 
+	private static final List<BiConsumer<ClientLevel, LevelChunk>> CHUNK_LOAD_CONSUMERS = new ArrayList<>();
+
+	public static void registerChunkLoadEvent(BiConsumer<ClientLevel, LevelChunk> consumer) {
+		CHUNK_LOAD_CONSUMERS.add(consumer);
+	}
+
 	private static class StationColor implements BlockTintSource {
 
 		public static final StationColor INSTANCE = new StationColor();
@@ -104,6 +114,15 @@ public class RegistryClientImpl {
         @SubscribeEvent
         public static void onClientTickPost(ClientTickEvent.Post event) {
             CLIENT_TICK_POST_EVENT.invoker().accept(Minecraft.getInstance());
+        }
+
+        @SubscribeEvent
+        public static void onChunkLoad(ChunkEvent.Load event) {
+            if (event.getLevel() instanceof ClientLevel clientLevel) {
+            	for (final BiConsumer<ClientLevel, LevelChunk> consumer : CHUNK_LOAD_CONSUMERS) {
+            		consumer.accept(clientLevel, event.getChunk());
+            	}
+            }
         }
 	}
 

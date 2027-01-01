@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mtr:metal",
+    "#c:red_dyes",
+    "minecraft:paper"
+  ],
+  "result": {
+    "count": 1,
+    "id": "nanbin:logo"
+  }
+}

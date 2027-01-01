@@ -13,6 +13,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
@@ -42,9 +43,10 @@ public class PacketTrainDataGuiServer extends PacketTrainDataBase {
 		Registry.sendToPlayer(player, PACKET_VERSION_CHECK, packet);
 	}
 
-	public static void openDashboardScreenS2C(ServerPlayer player, TransportMode transportMode) {
+	public static void openDashboardScreenS2C(ServerPlayer player, TransportMode transportMode, boolean useTimeAndWindSync) {
 		final FriendlyByteBuf packet = new FriendlyByteBuf(Unpooled.buffer());
 		packet.writeUtf(transportMode.toString());
+		packet.writeBoolean(useTimeAndWindSync);
 		Registry.sendToPlayer(player, PACKET_OPEN_DASHBOARD_SCREEN, packet);
 	}
 
@@ -56,6 +58,7 @@ public class PacketTrainDataGuiServer extends PacketTrainDataBase {
 
 	public static void openTicketMachineScreenS2C(Level world, ServerPlayer player) {
 		final FriendlyByteBuf packet = new FriendlyByteBuf(Unpooled.buffer());
+		TicketSystem.addObjectivesIfMissing(world);
 		packet.writeInt(TicketSystem.getPlayerScore(world, player, TicketSystem.BALANCE_OBJECTIVE).get());
 		Registry.sendToPlayer(player, PACKET_OPEN_TICKET_MACHINE_SCREEN, packet);
 	}
@@ -360,12 +363,7 @@ public class PacketTrainDataGuiServer extends PacketTrainDataBase {
 				PacketTrainDataGuiServer.removeRailConnectionS2C(level, pos, other);
 			}
 
-			final float oldRaw = tileEntityFreeNode.getAngleDegrees();
 			tileEntityFreeNode.setAngleAndMode(newRaw, newTransportMode);
-
-			final List<String> oldAngleData = Collections.singletonList(String.format("angle:%s", Float.isNaN(oldRaw) ? "undetermined" : oldRaw));
-			final List<String> newAngleData = Collections.singletonList(String.format("angle:%s", Float.isNaN(newRaw) ? "undetermined" : newRaw));
-			railwayData.railwayDataLoggingModule.addEvent(player, BlockFreeNode.class, oldAngleData, newAngleData, pos);
 
 			for (int i = 0; i < newForwards.size(); i++) {
 				final BlockPos other = others.get(i);
@@ -491,12 +489,17 @@ public class PacketTrainDataGuiServer extends PacketTrainDataBase {
 		minecraftServer.execute(() -> {
 			final Level world = player.level();
 
-			TicketSystem.addObjectivesIfMissing(world);
-			ScoreAccess balanceScore = TicketSystem.getPlayerScore(world, player, TicketSystem.BALANCE_OBJECTIVE);
-			balanceScore.add(addAmount);
+			if (player.getInventory().countItem(Items.EMERALD) >= emeralds) {
+				TicketSystem.addObjectivesIfMissing(world);
+				ScoreAccess balanceScore = TicketSystem.getPlayerScore(world, player, TicketSystem.BALANCE_OBJECTIVE);
+				balanceScore.add(addAmount);
 
-			ContainerHelper.clearOrCountMatchingItems(player.getInventory(), itemStack -> itemStack.getItem() == Items.EMERALD, emeralds, false);
-			world.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 1, 1);
+				ContainerHelper.clearOrCountMatchingItems(player.getInventory(), itemStack -> itemStack.getItem() == Items.EMERALD, emeralds, false);
+				world.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 1, 1);
+			}
+
+			// Push the authoritative balance back so the ticket machine screen can correct any client side drift.
+			openTicketMachineScreenS2C(world, player);
 		});
 	}
 
@@ -552,6 +555,23 @@ public class PacketTrainDataGuiServer extends PacketTrainDataBase {
 		});
 	}
 
+	public static void receiveUseTimeAndWindSyncC2S(MinecraftServer minecraftServer, ServerPlayer player, FriendlyByteBuf packet) {
+		if (RailwayData.hasNoPermission(player) || !player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) {
+			return;
+		}
+
+		final Level world = player.level();
+		final RailwayData railwayData = RailwayData.getInstance(world);
+		if (railwayData != null) {
+			final boolean useTimeAndWindSync = packet.readBoolean();
+			minecraftServer.execute(() -> {
+				final boolean useTimeAndWindSyncOld = railwayData.getUseTimeAndWindSync();
+				railwayData.setUseTimeAndWindSync(useTimeAndWindSync);
+				final String key = "\"use_time_and_wind_sync\":";
+				railwayData.railwayDataLoggingModule.addEvent(player, RailwayData.class, Collections.singletonList(key + useTimeAndWindSyncOld), Collections.singletonList(key + useTimeAndWindSync));
+			});
+		}
+	}
 
 	public static void receiveRemoveRailAction(MinecraftServer minecraftServer, Player player, FriendlyByteBuf packet) {
 		final Level world = player.level();

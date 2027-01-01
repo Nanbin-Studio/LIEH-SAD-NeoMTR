@@ -1,13 +1,10 @@
 package cn.zbx1425.sowcer.batch;
 
 import cn.zbx1425.sowcer.shader.BlazeRenderType;
-//import cn.zbx1425.sowcer.vertex.VertAttrState;
 import cn.zbx1425.sowcer.vertex.HackGlState;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-//import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderPass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -18,6 +15,9 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
+
+//import cn.zbx1425.sowcer.vertex.VertAttrState;
+//import com.mojang.blaze3d.platform.GlStateManager;
 
 /** Properties regarding material. Set during model loading. Affects batching. */
 public class MaterialProp {

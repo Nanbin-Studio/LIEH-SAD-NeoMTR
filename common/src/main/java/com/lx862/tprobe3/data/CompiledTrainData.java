@@ -1,7 +1,6 @@
 package com.lx862.tprobe3.data;
 
 import cn.zbx1425.mtrsteamloco.game.TrainVirtualDrive;
-import mtr.data.TrainClient;
 import mtr.data.TransportMode;
 import net.minecraft.network.FriendlyByteBuf;
 

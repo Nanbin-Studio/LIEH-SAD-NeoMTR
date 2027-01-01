@@ -4,7 +4,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.Tuple;
+import mtr.util.Tuple;
 import org.msgpack.core.MessagePacker;
 import org.msgpack.value.Value;
 

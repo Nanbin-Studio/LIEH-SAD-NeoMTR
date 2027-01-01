@@ -47,6 +47,14 @@ The mod jar file should be generated in the following directory:
 <root>/build/release/MTR-<fabric|forge>-<minecraft version>-<mod version>.jar
 ```
 
+## Based on
+- Minecraft Transit Railway
+- Aphrodite's Nemo's Transit Expansion
+- Joban Client Mod
+- Nanbin Create Mod
+- Station Decoration
+
+
 ## License
 
 This project is licensed with the [MIT License](https://opensource.org/licenses/MIT). All [Noto fonts](http://www.google.com/get/noto/), bundled with this mod, are licensed with the [Open Font License](http://scripts.sil.org/OFL).

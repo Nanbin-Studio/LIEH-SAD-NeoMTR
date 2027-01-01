@@ -2,13 +2,11 @@ package cn.zbx1425.sowcerext.model;
 
 import cn.zbx1425.sowcer.batch.BatchType;
 import cn.zbx1425.sowcer.batch.MaterialProp;
+import cn.zbx1425.sowcer.math.Matrix4f;
+import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcer.model.Model;
 import cn.zbx1425.sowcer.util.AttrUtil;
 import cn.zbx1425.sowcer.util.DrawContext;
-// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
-import cn.zbx1425.sowcer.math.Matrix4f;
-import cn.zbx1425.sowcer.math.Vector3f;
-// import cn.zbx1425.sowcer.vertex.VertAttrType;
 import cn.zbx1425.sowcerext.model.integration.BufferSourceProxy;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -19,6 +17,9 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+
+// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
+// import cn.zbx1425.sowcer.vertex.VertAttrType;
 
 public class RawModel {
 
@@ -209,6 +210,20 @@ public class RawModel {
 
             entry.getValue().writeBlazeBuffer(vertexConsumers.getBuffer(renderType, entry.getKey().translucent),
                     resultMatrix, resultColor, resultLight, drawContext);
+        }
+    }
+
+    /**
+     * Like {@link #writeBlazeBuffer(BufferSourceProxy, Matrix4f, int, DrawContext)}, but keeps the
+     * colour and light map stored on the vertices. Used for geometry that bakes its own shading, such
+     * as rail chunks, when it has to be drawn through the per-render-type path.
+     */
+    public void writeBlazeBuffer(BufferSourceProxy vertexConsumers, Matrix4f matrix, DrawContext drawContext) {
+        if (meshList.isEmpty()) return;
+        for (Map.Entry<MaterialProp, RawMesh> entry : meshList.entrySet()) {
+            RenderType renderType = entry.getKey().getBlazeRenderType();
+            entry.getValue().writeBlazeBuffer(vertexConsumers.getBuffer(renderType, entry.getKey().translucent),
+                    matrix, drawContext);
         }
     }
 

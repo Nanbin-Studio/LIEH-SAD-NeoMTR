@@ -1,7 +1,9 @@
 package com.lx862.tprobe3.packet;
 
 import com.lx862.tprobe3.config.TProbe3KillSwitch;
+import com.lx862.tprobe3.data.CompiledTrainData;
 import com.lx862.tprobe3.data.DepotPathData;
+import com.lx862.tprobe3.data.PathDataWithDistance;
 import io.netty.buffer.Unpooled;
 import mtr.MTR;
 import mtr.Registry;
@@ -9,8 +11,6 @@ import mtr.data.Depot;
 import mtr.data.RailType;
 import mtr.data.RailwayData;
 import mtr.data.Siding;
-import com.lx862.tprobe3.data.PathDataWithDistance;
-import com.lx862.tprobe3.data.CompiledTrainData;
 import mtr.path.PathData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;

@@ -1,11 +1,12 @@
 package cn.zbx1425.sowcer.object;
 
-import cn.zbx1425.sowcer.util.GlStateTracker;
+#if MC_VERSION >= "260200"
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+#else
 import com.mojang.blaze3d.buffers.GpuBuffer;
+#endif
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.opengl.GL33;
-import org.lwjgl.system.MemoryUtil;
 
 import java.io.Closeable;
 import java.nio.ByteBuffer;

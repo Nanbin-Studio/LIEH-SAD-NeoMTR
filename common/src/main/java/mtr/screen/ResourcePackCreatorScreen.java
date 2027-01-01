@@ -3,23 +3,27 @@ package mtr.screen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
-import mtr.util.Icons;
 import mtr.MTR;
 import mtr.client.CustomResources;
 import mtr.client.DoorAnimationType;
 import mtr.client.IDrawing;
 import mtr.client.IResourcePackCreatorProperties;
 import mtr.data.*;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.model.ModelTrainBase;
 import mtr.render.RenderTrains;
+import mtr.screen.base.MTRScreen;
+import mtr.util.Icons;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -372,7 +376,7 @@ public class ResourcePackCreatorScreen extends MTRScreen implements IResourcePac
 		super.extractBackground(guiGraphics, mouseX, mouseY, delta);
 		try {
 			if (guiCounter == 0) {
-				hideGui = minecraft.options.hideGui;
+				hideGui = UtilitiesClient.isHideGui();
 				guiGraphics.fill(0, 0, width, height, ARGB_BLACK);
 			}
 
@@ -419,7 +423,7 @@ public class ResourcePackCreatorScreen extends MTRScreen implements IResourcePac
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
 		if (event.x() >= PANEL_WIDTH && event.x() < width - PANEL_WIDTH && event.y() < height - TEXT_HEIGHT - SQUARE_SIZE * 3) {
-			if (event.button() == 0) {
+			if (UtilitiesClient.isLeftClick(event)) {
 				final Vec3 movement = new Vec3(0, deltaY * MOUSE_SCALE * scale, deltaX * MOUSE_SCALE * scale).yRot(yaw).zRot(roll);
 				final float bound = cars * RenderTrains.creatorProperties.getLength() / 2F;
 				translation = Mth.clamp(translation - (float) movement.z, -bound, bound);
@@ -663,10 +667,10 @@ public class ResourcePackCreatorScreen extends MTRScreen implements IResourcePac
 		if (guiCounter > 0) {
 			guiCounter--;
 			final Minecraft minecraft = Minecraft.getInstance();
-			minecraft.options.hideGui = guiCounter != 0 || hideGui;
+			UtilitiesClient.setHideGui(guiCounter != 0 || hideGui);
 
 			matrices.pushPose();
-			final MultiBufferSource.BufferSource immediate = minecraft.renderBuffers().bufferSource();
+			final MultiBufferSource.BufferSource immediate = UtilitiesClient.getBufferSource();
 			// FIXME:
 			IDrawing.drawTexture(matrices.last(), immediate.getBuffer(RenderTypes.solidMovingBlock()), Integer.MIN_VALUE, Integer.MAX_VALUE, -256, Integer.MAX_VALUE, Integer.MIN_VALUE, -256, Direction.UP, ARGB_BLACK, 0);
 			immediate.endBatch();

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "nanbin:crt_station_name_1",
+    "minecraft:paper"
+  ],
+  "result": {
+    "count": 1,
+    "id": "nanbin:ordinary_station_name"
+  }
+}

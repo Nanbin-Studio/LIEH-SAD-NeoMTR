@@ -2,25 +2,33 @@ package cn.zbx1425.sowcerext.model;
 
 import cn.zbx1425.sowcer.batch.BatchType;
 import cn.zbx1425.sowcer.batch.MaterialProp;
+import cn.zbx1425.sowcer.math.Matrix4f;
+import cn.zbx1425.sowcer.math.Vector3f;
 import cn.zbx1425.sowcer.model.Mesh;
 import cn.zbx1425.sowcer.object.IndexBuf;
 import cn.zbx1425.sowcer.object.VertBuf;
-import cn.zbx1425.sowcer.util.OffHeapAllocator;
 import cn.zbx1425.sowcer.util.DrawContext;
-// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
-// import cn.zbx1425.sowcer.vertex.VertAttrType;
+import cn.zbx1425.sowcer.util.OffHeapAllocator;
 import cn.zbx1425.sowcerext.model.integration.FaceList;
-import cn.zbx1425.sowcer.math.Matrix4f;
-import cn.zbx1425.sowcer.math.Vector3f;
 import com.mojang.blaze3d.vertex.*;
+#if MC_VERSION >= "260200"
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+#endif
 import net.minecraft.client.renderer.texture.OverlayTexture;
-// import org.lwjgl.opengl.GL11;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+
+// import cn.zbx1425.sowcer.vertex.VertAttrMapping;
+// import cn.zbx1425.sowcer.vertex.VertAttrType;
+// import org.lwjgl.opengl.GL11;
 
 public class RawMesh {
 
@@ -214,7 +222,11 @@ public class RawMesh {
 
         BufferBuilder bufferBuilder = new BufferBuilder(
                 byteBufferBuilder,
+#if MC_VERSION >= "260200"
+                PrimitiveTopology.TRIANGLES,
+#else
                 VertexFormat.Mode.TRIANGLES,
+#endif
                 mapping.getFormat()
         );
 
@@ -225,7 +237,8 @@ public class RawMesh {
                     vertex.position.x(),
                     vertex.position.y(),
                     vertex.position.z(),
-                    vertex.color,
+                    // The meshes carry no colour of their own; the material's is applied per draw.
+                    0xFFFFFFFF,
                     vertex.u,
                     vertex.v,
                     OverlayTexture.NO_OVERLAY,
@@ -260,15 +273,27 @@ public class RawMesh {
     public Mesh upload(/*VertAttrMapping*/ BatchType mapping) {
         validateVertIndex();
         VertBuf vertBufObj = new VertBuf();
-        IndexBuf indexBufObj = new IndexBuf(faces.size(), /*GL11.GL_UNSIGNED_INT*/ VertexFormat.IndexType.INT);
+        IndexBuf indexBufObj = new IndexBuf(faces.size(),
+#if MC_VERSION >= "260200"
+                IndexType.INT
+#else
+                VertexFormat.IndexType.INT
+#endif
+        );
         Mesh target = new Mesh(vertBufObj, indexBufObj, materialProp);
         upload(target, mapping);
         return target;
     }
 
+#if MC_VERSION >= "260200"
+    private static int getVertBufPos(BatchType mapping, int vertId, String elementName) {
+        return mapping.getFormat().getVertexSize() * vertId + mapping.getFormat().getElement(elementName).offset();
+    }
+#else
     private static int getVertBufPos(/*VertAttrMapping*/ BatchType mapping, int vertId, /*VertAttrType*/ VertexFormatElement type) {
         return /*mapping.strideVertex*/ mapping.getFormat().getVertexSize() * vertId + /*mapping.pointers.get(type)*/ mapping.getFormat().getOffset(type);
     }
+#endif
 
     private static boolean vecIsZero(Vector3f vec) {
         return vec.x() == 0.0F && vec.y() == 0.0F && vec.z() == 0.0F;
@@ -413,6 +438,30 @@ public class RawMesh {
                 transformedVertices[i].v = this.vertices.get(face.vertices[i]).v;
             }
             vertexConsumer.addFace(transformedVertices, color, light);
+        }
+    }
+
+    /**
+     * Writes the mesh to a face list using the colour and light map stored on the vertices, for
+     * geometry that already carries its shading (baked rail chunks, for instance). Used by the
+     * per-render-type path, where the per-draw state a batch would apply is not available.
+     */
+    public void writeBlazeBuffer(FaceList vertexConsumer, Matrix4f matrix, DrawContext drawContext) {
+        drawContext.recordBlazeAction(faces.size());
+        for (Face face : faces) {
+            assert face.vertices.length == 3;
+            Vertex[] transformedVertices = new Vertex[face.vertices.length];
+            for (int i = 0; i < face.vertices.length; i++) {
+                final Vertex source = this.vertices.get(face.vertices[i]);
+                final Vertex transformed = new Vertex(matrix.transform(source.position), matrix.transform3(source.normal));
+                transformed.u = source.u;
+                transformed.v = source.v;
+                transformed.color = source.color;
+                transformed.light = source.light;
+                transformedVertices[i] = transformed;
+            }
+            final Vertex first = transformedVertices[0];
+            vertexConsumer.addFace(transformedVertices, first.color, first.light);
         }
     }
 

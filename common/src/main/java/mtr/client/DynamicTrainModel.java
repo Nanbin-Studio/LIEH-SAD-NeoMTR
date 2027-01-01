@@ -7,14 +7,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mtr.MTR;
 import mtr.data.*;
-import mtr.mappings.*;
+import mtr.mappings.MatrixStackWrapper;
+import mtr.mappings.ModelDataWrapper;
+import mtr.mappings.ModelMapper;
+import mtr.mappings.Text;
 import mtr.model.ModelTrainBase;
 import mtr.screen.ResourcePackCreatorScreen;
 import mtr.util.UtilitiesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -174,7 +181,7 @@ public class DynamicTrainModel extends ModelTrainBase implements IResourcePackCr
 				final ResourcePackCreatorProperties.DisplayType displayType = EnumHelper.valueOf(ResourcePackCreatorProperties.DisplayType.DESTINATION, displayObject.get(KEY_PROPERTIES_DISPLAY_TYPE).getAsString());
 
 				final String tempText1;
-				final Screen screen = Minecraft.getInstance().screen;
+				final Screen screen = UtilitiesClient.getScreen(Minecraft.getInstance());
 
 				if (screen instanceof ResourcePackCreatorScreen) {
 					final String testText = ((ResourcePackCreatorScreen) screen).getTestText();

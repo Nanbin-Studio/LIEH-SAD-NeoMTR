@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "ISI",
+    "IRI"
+  ],
+  "key": {
+    "I": "#c:iron_ingots",
+    "G": "#c:glowstone_dusts",
+    "R": "#c:redstone_dusts",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "nanbin:crt_ticket_machine_1",
+    "count": 2
+  }
+}

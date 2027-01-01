@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Tuple;
+import mtr.util.Tuple;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.stream.Collectors;
@@ -81,7 +81,7 @@ public class TrainAnnouncerScreen extends TrainSensorScreenBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-		if (event.button() == 0) {
+		if (UtilitiesClient.isLeftClick(event)) {
 			if (RailwayData.isBetween(event.x(), UtilitiesClient.getWidgetX(textFields[1]), UtilitiesClient.getWidgetX(textFields[1]) + textFields[1].getWidth()) && RailwayData.isBetween(event.y(), UtilitiesClient.getWidgetY(textFields[1]), UtilitiesClient.getWidgetY(textFields[1]) + textFields[1].getHeight())) {
 				setListVisibility(true);
 			} else if (!RailwayData.isBetween(event.x(), availableSoundsList.x, availableSoundsList.x + availableSoundsList.width) || !RailwayData.isBetween(event.y(), availableSoundsList.y, availableSoundsList.y + availableSoundsList.height)) {

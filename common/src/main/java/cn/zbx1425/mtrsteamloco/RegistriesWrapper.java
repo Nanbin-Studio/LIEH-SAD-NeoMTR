@@ -10,9 +10,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 public interface RegistriesWrapper {
 
@@ -21,6 +25,8 @@ public interface RegistriesWrapper {
     void registerItem(String path, BrandNewEpicRegistryObject<Item> item);
 
     void registerBlockAndItem(String path, BrandNewEpicRegistryObject<Block> block, CreativeModeTabs.Wrapper tab);
+
+    void registerCreativeModeTabStacks(CreativeModeTabs.Wrapper tab, Supplier<List<ItemStack>> stacksSupplier);
 
     void registerBlockEntityType(String path, RegistryObject<? extends BlockEntityType<? extends BlockEntity>> blockEntityType);
 

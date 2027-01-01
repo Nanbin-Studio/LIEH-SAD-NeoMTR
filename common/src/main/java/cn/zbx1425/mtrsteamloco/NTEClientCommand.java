@@ -1,5 +1,7 @@
 package cn.zbx1425.mtrsteamloco;
 
+import mtr.util.UtilitiesClient;
+
 import cn.zbx1425.mtrsteamloco.game.TrainVirtualDrive;
 import cn.zbx1425.mtrsteamloco.gui.ConfigScreen;
 import cn.zbx1425.mtrsteamloco.render.RenderUtil;
@@ -20,7 +22,7 @@ public class NTEClientCommand {
                 .then(literal.apply("config")
                         .executes(context -> {
                             Minecraft.getInstance().execute(() -> {
-                                Minecraft.getInstance().setScreen(ConfigScreen.createScreen(Minecraft.getInstance().screen));
+                                Minecraft.getInstance().setScreenAndShow(ConfigScreen.createScreen(UtilitiesClient.getScreen(Minecraft.getInstance())));
                             });
                             return 1;
                         }))

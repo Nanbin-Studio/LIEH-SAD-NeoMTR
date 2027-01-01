@@ -6,12 +6,14 @@
   "client": [
     "BlockNodeMixin",
     "ClientCacheAccessor",
+    "ClientChunkCacheMixin",
     "CustomResourcesMixin",
     "DynamicImageAccessor",
     "DynamicTrainModelMixin",
     "GameRendererMixin",
     "GlCommandEncoderMixin",
     "GLFWMixin",
+    "GuiGraphicsExtractorAccessor",
     "JonModelTrainRendererMixin",
     "KeyboardHandlerMixin",
     "LevelRendererAccessor",
@@ -19,16 +21,16 @@
     "ModelMapperAccessor",
     "ModelPartAccessor",
     "ModelSimpleTrainBaseAccessor",
+    "PictureInPictureRendererAccessor",
     "RailAccessor",
+    "RenderPassMixin",
     "RenderTrainsMixin",
     "ResourcePackCreatorPropertiesMixin",
     "ResourcePackCreatorScreenMixin",
     "TrainAccessor",
     "TrainClientAccessor",
     "TrainClientMixin",
-    "TrainClientRegistryMixin",
-    "ClientTeleportDismountMixin",
-    "IrisShadowRendererMixin"
+    "TrainClientRegistryMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -38,7 +40,6 @@
     "PackMixin",
     "RailActionsMixin",
     "RailMixin",
-    "RailwayDataAccessor",
-    "TeleportDismountMixin"
+    "RailwayDataAccessor"
   ]
 }

@@ -1,5 +1,7 @@
 package cn.zbx1425.mtrsteamloco.render;
 
+import mtr.util.UtilitiesClient;
+
 import cn.zbx1425.mtrsteamloco.mixin.RailAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mtr.client.ClientData;
@@ -7,8 +9,13 @@ import mtr.client.IDrawing;
 import mtr.data.Rail;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -73,7 +80,7 @@ public class RailPicker {
         matrices.pushPose();
         matrices.translate(pickedPosStart.getX(), pickedPosStart.getY(), pickedPosStart.getZ());
         matrices.translate(0.5, 0.5, 0.5);
-        matrices.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        UtilitiesClient.rotate(matrices, UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).rotation());
         matrices.scale(0.025F, -0.025F, 0.025F);
         float opacity = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
         int bgColor = (int)(opacity * 255.0F) << 24;
@@ -82,7 +89,7 @@ public class RailPicker {
         for (var text : contents) {
             if (!StringUtils.isEmpty(text)) {
                 float xOffset = (float) (-font.width(text) / 2);
-                font.drawInBatch(text, xOffset, yOffset, 0xFFFFFFFF, false, matrices.last().pose(), vertexConsumers, Font.DisplayMode.SEE_THROUGH, bgColor, LightCoordsUtil.FULL_BRIGHT);
+                UtilitiesClient.drawInBatch(font, Component.literal(text).getVisualOrderText(), xOffset, yOffset, 0xFFFFFFFF, false, matrices.last().pose(), vertexConsumers, bgColor, LightCoordsUtil.FULL_BRIGHT);
             }
             yOffset += font.lineHeight + 2;
         }

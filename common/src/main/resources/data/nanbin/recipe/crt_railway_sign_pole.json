@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "B B",
+    "B B"
+  ],
+  "key": {
+    "I": "#c:iron_ingots",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "count": 16,
+    "id": "nanbin:crt_railway_sign_pole"
+  }
+}

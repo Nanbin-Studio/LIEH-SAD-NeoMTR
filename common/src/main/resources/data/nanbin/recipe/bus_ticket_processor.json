@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["nanbin:crt_ticket_machine_1", "#c:iron_ingots"],
+  "result": {"id":"nanbin:bus_ticket_processor", "count":1}
+}

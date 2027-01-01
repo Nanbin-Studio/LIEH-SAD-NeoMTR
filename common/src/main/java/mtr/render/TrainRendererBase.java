@@ -9,22 +9,43 @@ import mtr.client.VehiclePlayerMovementTracker;
 import mtr.data.RailwayData;
 import mtr.data.TrainClient;
 import mtr.util.UtilitiesClient;
+#if MC_VERSION >= "260200"
+import cn.zbx1425.sowcer.util.RenderPassTracker;
+#endif
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+#if MC_VERSION >= "260200"
+import mtr.util.MultiBufferSource;
+#else
 import net.minecraft.client.renderer.MultiBufferSource;
+#endif
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+#if MC_VERSION >= "260200"
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+#else
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
+#endif
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+#if MC_VERSION >= "260200"
+import java.util.Optional;
+import java.util.OptionalDouble;
+#endif
 
 import java.util.UUID;
 
@@ -73,32 +94,73 @@ public abstract class TrainRendererBase {
 
 			// HACK: The renderer is invoked in RenderLevelStageEvent, which is beyond the extraction phase (for now, too much work to move)
 			// So we create our own submission system for entityRenderDispatcher, then immediately invoke it
-			Minecraft.getInstance().gameRenderer.getMainCamera().extractRenderState(cameraRenderState, lastFramePartialTick);
+#if MC_VERSION >= "260200"
+			// MC 26.3 takes a DeltaTracker here rather than a partial tick.
+			final float partialTick = lastFramePartialTick;
+			UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).extractRenderState(cameraRenderState, new DeltaTracker() {
+				@Override
+				public float getGameTimeDeltaTicks() {
+					return partialTick;
+				}
+
+				@Override
+				public float getGameTimeDeltaPartialTick(boolean ignoreFreeze) {
+					return partialTick;
+				}
+
+				@Override
+				public float getRealtimeDeltaTicks() {
+					return partialTick;
+				}
+			});
+#else
+			UtilitiesClient.getMainCamera(Minecraft.getInstance().gameRenderer).extractRenderState(cameraRenderState, lastFramePartialTick);
+#endif
 
 			entityRenderDispatcher.submit(playerRenderState, cameraRenderState, playerPositionOffset.x, playerPositionOffset.y-RenderTrains.PLAYER_RENDER_OFFSET, playerPositionOffset.z, matrices, submitNodeStorage);
 
+#if MC_VERSION >= "260200"
+			// MC 26.3 drives submitted geometry through FeatureRenderDispatcher (works on both the
+			// OpenGL and the Vulkan renderpearl backend). The engine already has a pass open while the
+			// level is rendered, and reopening one is rejected, so it is reused.
+			final FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
+			final FeatureRenderDispatcher.PreparedFrame preparedFrame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
+			final RenderPass activeRenderPass = RenderPassTracker.current();
+			if (activeRenderPass != null) {
+				FeatureRenderDispatcher.renderAllFeatures(activeRenderPass, preparedFrame);
+			} else {
+				final RenderTarget renderTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+				final CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+				try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "MTR riding player",
+						renderTarget.getColorTextureView(), Optional.empty(),
+						renderTarget.hasDepth() ? renderTarget.getDepthTextureView() : null, OptionalDouble.empty())) {
+					FeatureRenderDispatcher.renderAllFeatures(renderPass, preparedFrame);
+				}
+			}
+#else
 			ModelFeatureRenderer modelFeatureRenderer = new ModelFeatureRenderer();
 			ModelPartFeatureRenderer modelPartFeatureRenderer = new ModelPartFeatureRenderer();
 			ItemFeatureRenderer itemRenderer = new ItemFeatureRenderer();
 			NameTagFeatureRenderer nameTagFeatureRenderer = new NameTagFeatureRenderer();
 			submitNodeStorage.getSubmitsPerOrder().forEach((i, collection) -> {
-				modelFeatureRenderer.renderSolid(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource(), Minecraft.getInstance().renderBuffers().crumblingBufferSource());
-				modelFeatureRenderer.renderTranslucent(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource(), Minecraft.getInstance().renderBuffers().crumblingBufferSource());
-				modelPartFeatureRenderer.renderSolid(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource(), Minecraft.getInstance().renderBuffers().crumblingBufferSource());
-				modelPartFeatureRenderer.renderTranslucent(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource(), Minecraft.getInstance().renderBuffers().crumblingBufferSource());
-				itemRenderer.renderSolid(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource());
-				itemRenderer.renderTranslucent(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().renderBuffers().outlineBufferSource());
-				nameTagFeatureRenderer.renderTranslucent(collection, Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().font);
+				modelFeatureRenderer.renderSolid(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).crumblingBufferSource());
+				modelFeatureRenderer.renderTranslucent(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).crumblingBufferSource());
+				modelPartFeatureRenderer.renderSolid(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).crumblingBufferSource());
+				modelPartFeatureRenderer.renderTranslucent(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).crumblingBufferSource());
+				itemRenderer.renderSolid(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource());
+				itemRenderer.renderTranslucent(collection, UtilitiesClient.getBufferSource(), UtilitiesClient.getRenderBuffers(Minecraft.getInstance()).outlineBufferSource());
+				nameTagFeatureRenderer.renderTranslucent(collection, UtilitiesClient.getBufferSource(), Minecraft.getInstance().font);
 			});
 			submitNodeStorage.endFrame();
 			submitNodeStorage.clear();
+#endif
 		}
 		matrices.popPose();
 	}
 
 	public static void setupStaticInfo(PoseStack matrices, MultiBufferSource vertexConsumers, float tickDelta) {
 		final Minecraft client = Minecraft.getInstance();
-		camera = client.gameRenderer.getMainCamera();
+		camera = UtilitiesClient.getMainCamera(client.gameRenderer);
 		entityRenderDispatcher = client.getEntityRenderDispatcher();
 		world = client.level;
 		clientPlayer = client.player;

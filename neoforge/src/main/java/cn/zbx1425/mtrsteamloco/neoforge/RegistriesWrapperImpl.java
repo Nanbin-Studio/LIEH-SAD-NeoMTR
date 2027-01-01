@@ -2,6 +2,8 @@ package cn.zbx1425.mtrsteamloco.neoforge;
 
 import cn.zbx1425.mtrsteamloco.Main;
 import cn.zbx1425.mtrsteamloco.RegistriesWrapper;
+import cn.zbx1425.mtrsteamloco.block.BlockEyeCandy;
+import cn.zbx1425.mtrsteamloco.block.BlockItemEyeCandy;
 import mtr.*;
 import mtr.item.ItemWithCreativeTabBase;
 import mtr.neoforge.DeferredRegisterHolder;
@@ -17,10 +19,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 public class RegistriesWrapperImpl implements RegistriesWrapper {
 
@@ -50,10 +56,17 @@ public class RegistriesWrapperImpl implements RegistriesWrapper {
                 .useBlockDescriptionPrefix();
 
         ITEMS.register(path, (id) -> {
-            final BlockItem blockItem = new BlockItem(block.get(), itemProperties);
+            final BlockItem blockItem = block.get() instanceof BlockEyeCandy
+                    ? new BlockItemEyeCandy(block.get(), itemProperties)
+                    : new BlockItem(block.get(), itemProperties);
             Registry.registerCreativeModeTab(tab.resourceLocation, blockItem);
             return blockItem;
         });
+    }
+
+    @Override
+    public void registerCreativeModeTabStacks(CreativeModeTabs.Wrapper tab, Supplier<List<ItemStack>> stacksSupplier) {
+        ForgeUtilities.registerCreativeModeTabStacks(tab.resourceLocation, stacksSupplier);
     }
 
     @Override

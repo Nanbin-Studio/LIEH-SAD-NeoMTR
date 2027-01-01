@@ -16,9 +16,9 @@ import mtr.client.DynamicTrainModel;
 import mtr.client.IResourcePackCreatorProperties;
 import mtr.client.ResourcePackCreatorProperties;
 import mtr.data.EnumHelper;
-import mtr.util.UtilitiesClient;
 import mtr.model.ModelTrainBase;
 import mtr.render.RenderTrains;
+import mtr.util.UtilitiesClient;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringUtils;
 

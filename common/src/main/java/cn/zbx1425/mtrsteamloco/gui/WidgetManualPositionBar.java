@@ -2,13 +2,17 @@ package cn.zbx1425.mtrsteamloco.gui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import mtr.util.UtilitiesClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class WidgetManualPositionBar extends AbstractWidget {
@@ -22,7 +26,6 @@ public class WidgetManualPositionBar extends AbstractWidget {
 
     private boolean editable = true;
     private Set<Integer> overrideIndices = Collections.emptySet();
-    private Set<Integer> suppressedIndices = Collections.emptySet();
     private float playerProgress = -1;
 
     private float viewCenter = 50f;
@@ -57,10 +60,6 @@ public class WidgetManualPositionBar extends AbstractWidget {
 
     public void setOverrideIndices(Set<Integer> indices) {
         this.overrideIndices = indices != null ? indices : Collections.emptySet();
-    }
-
-    public void setSuppressedIndices(Set<Integer> indices) {
-        this.suppressedIndices = indices != null ? indices : Collections.emptySet();
     }
 
     public void setPlayerProgress(float progress) {
@@ -225,7 +224,6 @@ public class WidgetManualPositionBar extends AbstractWidget {
             int px = ovPosToPixel(positions.get(i));
             int color;
             if (i == selectedIndex) color = 0xFFFFFF00;
-            else if (suppressedIndices.contains(i)) color = 0xFF555555;
             else if (overrideIndices.contains(i)) color = 0xFFFF8800;
             else color = 0xFF00CC00;
             dfill(g, px, ot + 1, px + 1, ot + OVERVIEW_H - 1, color);
@@ -257,7 +255,6 @@ public class WidgetManualPositionBar extends AbstractWidget {
             if (px < dl - HANDLE_HALF_W || px > dr + HANDLE_HALF_W) continue;
             int color;
             if (i == selectedIndex) color = 0xFFFFFF00;
-            else if (suppressedIndices.contains(i)) color = 0xFF555555;
             else if (overrideIndices.contains(i)) color = 0xFFFF8800;
             else color = 0xFF00FF00;
             dfill(g, px - HANDLE_HALF_W, dcy - hh, px + HANDLE_HALF_W, dcy + hh, color);
@@ -310,7 +307,7 @@ public class WidgetManualPositionBar extends AbstractWidget {
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (!visible || !active) return false;
 
-        if (isInOverview(event.x(), event.y()) && event.button() == 0) {
+        if (isInOverview(event.x(), event.y()) && UtilitiesClient.isLeftClick(event)) {
             viewCenter = ovPixelToPos(event.x());
             clampViewport();
             isDraggingOverview = true;
@@ -318,7 +315,7 @@ public class WidgetManualPositionBar extends AbstractWidget {
         }
 
         if (isInDetail(event.x(), event.y())) {
-            if (event.button() == 0) {
+            if (UtilitiesClient.isLeftClick(event)) {
                 int closestIdx = findClosestDetailHandle(event.x());
                 if (closestIdx >= 0) {
                     selectedIndex = closestIdx;
@@ -333,7 +330,7 @@ public class WidgetManualPositionBar extends AbstractWidget {
                 }
                 notifySelectionChange();
                 return true;
-            } else if (event.button() == 1 && editable) {
+            } else if (UtilitiesClient.isRightClick(event) && editable) {
                 int closestIdx = findClosestDetailHandle(event.x());
                 if (closestIdx >= 0) {
                     positions.remove(closestIdx);
@@ -369,12 +366,12 @@ public class WidgetManualPositionBar extends AbstractWidget {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (isDraggingOverview && event.button() == 0) {
+        if (isDraggingOverview && UtilitiesClient.isLeftClick(event)) {
             viewCenter = ovPixelToPos(event.x());
             clampViewport();
             return true;
         }
-        if (editable && isDragging && selectedIndex >= 0 && selectedIndex < positions.size() && event.button() == 0) {
+        if (editable && isDragging && selectedIndex >= 0 && selectedIndex < positions.size() && UtilitiesClient.isLeftClick(event)) {
             float newPos = quantize(dtPixelToPos(event.x()));
             positions.set(selectedIndex, newPos);
             notifyChange();
@@ -386,11 +383,11 @@ public class WidgetManualPositionBar extends AbstractWidget {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (isDraggingOverview && event.button() == 0) {
+        if (isDraggingOverview && UtilitiesClient.isLeftClick(event)) {
             isDraggingOverview = false;
             return true;
         }
-        if (isDragging && event.button() == 0) {
+        if (isDragging && UtilitiesClient.isLeftClick(event)) {
             isDragging = false;
             float draggedValue = (selectedIndex >= 0 && selectedIndex < positions.size())
                     ? positions.get(selectedIndex) : -1;

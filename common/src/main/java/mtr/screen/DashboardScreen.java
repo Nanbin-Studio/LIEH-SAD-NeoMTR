@@ -4,15 +4,22 @@ import mtr.MTR;
 import mtr.client.ClientData;
 import mtr.client.IDrawing;
 import mtr.data.*;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
-import mtr.util.UtilitiesClient;
 import mtr.packet.IPacket;
 import mtr.packet.PacketTrainDataGuiClient;
+import mtr.screen.base.MTRScreen;
+import mtr.util.UtilitiesClient;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.util.Tuple;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import mtr.util.Tuple;
+import net.minecraft.util.Util;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +35,16 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	private int editingRoutePlatformIndex;
 	private boolean isNew;
 
+	private static final Identifier TELEPORT_BAR_TEXTURE = MTR.id("textures/gui/teleportbar.png");
+	private boolean showTeleportBar = false;
+	private static final float TELEPORT_BAR_FADE_TIME = 0.05F;
+	private float teleportBarAlpha = 0.0F;
+	private boolean teleportBarMouseDragged = false;
+	private boolean teleportBarWasOpenOnPress = false;
+	private boolean suppressTeleportBarOpen = false;
+	private Tuple<Double, Double> teleportBarTargetPos;
+	private String teleportBarTargetText = "";
+
 	private final TransportMode transportMode;
 	private final WidgetMap widgetMap;
 
@@ -42,7 +59,9 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	private final Button buttonDoneEditingRouteDestination;
 	private final Button buttonZoomIn;
 	private final Button buttonZoomOut;
+	private final Button buttonLineMap;
 	private final Button buttonRailActions;
+	private final Button buttonResourcePack;
 	private final Button buttonOptions;
 
 	private final WidgetBetterTextField textFieldName;
@@ -54,14 +73,14 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	public static final int MAX_COLOR_ZONE_LENGTH = 6;
 	private static final int COLOR_WIDTH = 48;
 
-	public DashboardScreen(TransportMode transportMode) {
+	public DashboardScreen(TransportMode transportMode, boolean useTimeAndWindSync) {
 		super(Text.literal(""));
 		this.transportMode = transportMode;
 
 		textFieldName = new WidgetBetterTextField(Text.translatable("gui.mtr.name").getString());
 		textFieldCustomDestination = new WidgetBetterTextField(Text.translatable("gui.mtr.custom_destination_suggestion").getString());
 		colorSelector = new WidgetColorSelector(this, true, this::toggleButtons);
-		widgetMap = new WidgetMap(transportMode, this::onDrawCorners, this::onDrawCornersMouseRelease, this::onClickAddPlatformToRoute, this::onClickEditSavedRail, colorSelector::isMouseOver);
+		widgetMap = new WidgetMap(transportMode, this::onDrawCorners, this::onDrawCornersMouseRelease, this::onClickAddPlatformToRoute, this::onMapPointClicked, colorSelector::isMouseOver, this::onGeneralMapClicked);
 
 		buttonTabStations = UtilitiesClient.newButton(Text.translatable("gui.mtr.stations"), button -> onSelectTab(SelectedTab.STATIONS));
 		buttonTabRoutes = UtilitiesClient.newButton(Text.translatable("gui.mtr.routes"), button -> onSelectTab(SelectedTab.ROUTES));
@@ -75,11 +94,17 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 		buttonDoneEditingRouteDestination = UtilitiesClient.newButton(Text.translatable("gui.done"), button -> onDoneEditingRouteDestination());
 		buttonZoomIn = UtilitiesClient.newButton(Text.literal("+"), button -> widgetMap.scale(1));
 		buttonZoomOut = UtilitiesClient.newButton(Text.literal("-"), button -> widgetMap.scale(-1));
+		buttonLineMap = UtilitiesClient.newButton(Text.translatable("gui.mtr.line_map"), button ->
+				UtilitiesClient.openUri("https://localhost:8888")
+		);
 		buttonRailActions = UtilitiesClient.newButton(Text.translatable("gui.mtr.rail_actions_button"), button ->
             UtilitiesClient.setScreen(minecraft, new RailActionsScreen())
         );
+		buttonResourcePack = UtilitiesClient.newButton(Text.translatable("menu.resource_pack"), button ->
+				UtilitiesClient.setScreen(minecraft, new ResourcePackCreatorScreen())
+		);
 		buttonOptions = UtilitiesClient.newButton(Text.translatable("menu.options"), button ->
-            UtilitiesClient.setScreen(minecraft, new ConfigScreen())
+            Minecraft.getInstance().setScreenAndShow(ConfigScreen.createScreen(this))
         );
 
 		dashboardList = new DashboardList(this::onFind, this::onDrawArea, this::onEdit, this::onSort, null, this::onDelete, this::getList, () -> ClientData.DASHBOARD_SEARCH, text -> ClientData.DASHBOARD_SEARCH = text);
@@ -105,10 +130,12 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 		IDrawing.setPositionAndWidth(buttonDoneEditingStation, 0, bottomRowY, PANEL_WIDTH);
 		IDrawing.setPositionAndWidth(buttonDoneEditingRoute, 0, bottomRowY, PANEL_WIDTH);
 		IDrawing.setPositionAndWidth(buttonDoneEditingRouteDestination, 0, bottomRowY, PANEL_WIDTH);
-		IDrawing.setPositionAndWidth(buttonZoomIn, width - SQUARE_SIZE * 2, bottomRowY, SQUARE_SIZE);
-		IDrawing.setPositionAndWidth(buttonZoomOut, width - SQUARE_SIZE, bottomRowY, SQUARE_SIZE);
+		IDrawing.setPositionAndWidth(buttonZoomIn, width - SQUARE_SIZE * 11, bottomRowY - SQUARE_SIZE, SQUARE_SIZE);
+		IDrawing.setPositionAndWidth(buttonZoomOut, width - SQUARE_SIZE * 11, bottomRowY, SQUARE_SIZE);
+		IDrawing.setPositionAndWidth(buttonLineMap, width - SQUARE_SIZE * 10, bottomRowY - SQUARE_SIZE, SQUARE_SIZE * 5);
 		IDrawing.setPositionAndWidth(buttonRailActions, width - SQUARE_SIZE * 10, bottomRowY, SQUARE_SIZE * 5);
-		IDrawing.setPositionAndWidth(buttonOptions, width - SQUARE_SIZE * 5, bottomRowY, SQUARE_SIZE * 3);
+		IDrawing.setPositionAndWidth(buttonResourcePack, width - SQUARE_SIZE * 5, bottomRowY - SQUARE_SIZE, SQUARE_SIZE * 5);
+		IDrawing.setPositionAndWidth(buttonOptions, width - SQUARE_SIZE * 5, bottomRowY, SQUARE_SIZE * 5);
 
 		IDrawing.setPositionAndWidth(textFieldName, TEXT_FIELD_PADDING / 2, bottomRowY - SQUARE_SIZE - TEXT_FIELD_PADDING / 2, PANEL_WIDTH - COLOR_WIDTH - TEXT_FIELD_PADDING);
 		IDrawing.setPositionAndWidth(textFieldCustomDestination, TEXT_FIELD_PADDING / 2, bottomRowY - SQUARE_SIZE - TEXT_FIELD_PADDING / 2, PANEL_WIDTH - TEXT_FIELD_PADDING);
@@ -133,7 +160,9 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 		addRenderableWidget(buttonDoneEditingRouteDestination);
 		addRenderableWidget(buttonZoomIn);
 		addRenderableWidget(buttonZoomOut);
+		addRenderableWidget(buttonLineMap);
 		addRenderableWidget(buttonRailActions);
+		addRenderableWidget(buttonResourcePack);
 		addRenderableWidget(buttonOptions);
 
 		addRenderableWidget(textFieldName);
@@ -154,6 +183,39 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	}
 
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+
+		final float targetAlpha = showTeleportBar ? 1.0F : 0.0F;
+		if (teleportBarAlpha != targetAlpha) {
+			final float change = minecraft.getFrameTimeNs() / 1_000_000_000.0F / TELEPORT_BAR_FADE_TIME;
+			teleportBarAlpha = targetAlpha > teleportBarAlpha ? Math.min(1.0F, teleportBarAlpha + change) : Math.max(0.0F, teleportBarAlpha - change);
+		}
+
+		if (teleportBarAlpha > 0.0F) {
+			final int color = 0xFFFFFF | ((int) (teleportBarAlpha * 255) << 24);
+			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TELEPORT_BAR_TEXTURE, width - getTeleportBarWidth(), 0, 0.0F, 0.0F, getTeleportBarWidth(), height, getTeleportBarWidth(), height, 110, 250, color);
+
+			if (!teleportBarTargetText.isEmpty()) {
+				final int barLeft = width - getTeleportBarWidth();
+				final int barWidth = getTeleportBarWidth();
+				final int textLeft = barLeft + (int) (barWidth * 0.1F);
+				final int textRight = barLeft + (int) (barWidth * 0.9F);
+				final int textTop = (int) (height * 0.115F);
+				final int textBottom = (int) (height * 0.14F);
+				final FormattedCharSequence orderedText = Text.literal(teleportBarTargetText).getVisualOrderText();
+				final int textX = textLeft + (textRight - textLeft - font.width(orderedText)) / 2;
+				final int textY = textTop + (textBottom - textTop - IGui.LINE_HEIGHT) / 2;
+				guiGraphics.text(font, orderedText, textX, textY, 0x696A76 | ((int) (teleportBarAlpha * 255) << 24), false);
+			}
+		}
+
+		if (showTeleportBar && (isMouseOverTeleportButton(mouseX, mouseY) || isMouseOverTeleportCloseButton(mouseX, mouseY))) {
+			guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+		}
+	}
+
+	@Override
 	public void mouseMoved(double mouseX, double mouseY) {
 		dashboardList.mouseMoved(mouseX, mouseY);
 	}
@@ -162,6 +224,69 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		dashboardList.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+		teleportBarMouseDragged = false;
+		teleportBarWasOpenOnPress = showTeleportBar;
+		suppressTeleportBarOpen = false;
+		return super.mouseClicked(event, isDoubleClick);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+		teleportBarMouseDragged = true;
+		return super.mouseDragged(event, deltaX, deltaY);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (showTeleportBar && teleportBarWasOpenOnPress && !teleportBarMouseDragged) {
+			if (isMouseOverTeleportButton(event.x(), event.y())) {
+				onTeleportBarButtonClicked();
+				return true;
+			} else if (isMouseOverTeleportCloseButton(event.x(), event.y())) {
+				closeTeleportBar();
+				return true;
+			} else if (event.x() < width - getTeleportBarWidth()) {
+				closeTeleportBar();
+			}
+		}
+		return super.mouseReleased(event);
+	}
+
+	private void closeTeleportBar() {
+		showTeleportBar = false;
+		suppressTeleportBarOpen = true;
+		toggleButtons();
+	}
+
+	private int getTeleportBarWidth() {
+		return height * 490 / 1070;
+	}
+
+	private boolean isMouseOverTeleportCloseButton(double mouseX, double mouseY) {
+		final int barWidth = getTeleportBarWidth();
+		return mouseX >= width - barWidth * 0.1F && mouseY <= height * 0.1F;
+	}
+
+	private boolean isMouseOverTeleportButton(double mouseX, double mouseY) {
+		final int barLeft = width - getTeleportBarWidth();
+		final int barWidth = getTeleportBarWidth();
+		return mouseX >= barLeft + barWidth * 0.0F && mouseX <= barLeft + barWidth * 1.0F && mouseY >= height * 0.90F && mouseY <= height * 1.0F;
+	}
+
+	private void onTeleportBarButtonClicked() {
+		showTeleportBar = false;
+		toggleButtons();
+		minecraft.setScreenAndShow(null);
+		if (teleportBarTargetPos != null && minecraft.level != null && minecraft.getConnection() != null) {
+			final int targetX = (int) Math.floor(teleportBarTargetPos.getA());
+			final int targetZ = (int) Math.floor(teleportBarTargetPos.getB());
+			final int targetY = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, targetX, targetZ) + 1;
+			minecraft.getConnection().sendCommand("tp @s " + targetX + " " + targetY + " " + targetZ);
+		}
 	}
 
 	@Override
@@ -388,14 +513,6 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 		editingRoute.setPlatformIds(packet -> PacketTrainDataGuiClient.sendUpdate(PACKET_UPDATE_ROUTE, packet));
 	}
 
-	private void onClickEditSavedRail(SavedRailBase savedRail) {
-		if (savedRail instanceof Platform) {
-			UtilitiesClient.setScreen(Minecraft.getInstance(), new PlatformScreen((Platform) savedRail, transportMode, this));
-		} else if (savedRail instanceof Siding) {
-			UtilitiesClient.setScreen(Minecraft.getInstance(), new SidingScreen((Siding) savedRail, transportMode, this));
-		}
-	}
-
 	private void onDoneEditingArea() {
 		if (editingArea instanceof Station || editingArea instanceof Depot) {
 			final boolean isStation = editingArea instanceof Station;
@@ -435,6 +552,24 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 		startEditingRoute(editingRoute, isNew);
 	}
 
+	private void onMapPointClicked(SavedRailBase savedRail) {
+		if (savedRail instanceof Platform) {
+			UtilitiesClient.setScreen(minecraft, new PlatformScreen((Platform) savedRail, transportMode, this));
+		} else if (savedRail instanceof Siding) {
+			UtilitiesClient.setScreen(minecraft, new SidingScreen((Siding) savedRail, transportMode, this));
+		}
+	}
+
+	private void onGeneralMapClicked(Tuple<Double, Double> mouseWorldPos) {
+		MTR.LOGGER.info("General map clicked! World Pos: " + mouseWorldPos.getA() + ", " + mouseWorldPos.getB());
+		if (!suppressTeleportBarOpen) {
+			showTeleportBar = true;
+			teleportBarTargetPos = mouseWorldPos;
+			teleportBarTargetText = String.format("X: %d  Z: %d", (int) Math.round(mouseWorldPos.getA()), (int) Math.round(mouseWorldPos.getB()));
+			toggleButtons();
+		}
+	}
+
 	private void stopEditing() {
 		editingArea = null;
 		editingRoute = null;
@@ -449,14 +584,31 @@ public class DashboardScreen extends MTRScreen implements IGui, IPacket {
 	private void toggleButtons() {
 		final boolean hasPermission = ClientData.hasPermission();
 		final boolean showRouteDestinationFields = isValidRoutePlatformIndex();
+		final boolean interactive = !showTeleportBar;
 
 		buttonAddStation.visible = selectedTab == SelectedTab.STATIONS && editingArea == null && hasPermission;
 		buttonAddRoute.visible = selectedTab == SelectedTab.ROUTES && editingRoute == null && hasPermission;
 		buttonAddDepot.visible = selectedTab == SelectedTab.DEPOTS && editingArea == null && hasPermission;
 		buttonDoneEditingStation.visible = (selectedTab == SelectedTab.STATIONS || selectedTab == SelectedTab.DEPOTS) && editingArea != null;
-		buttonDoneEditingStation.active = AreaBase.nonNullCorners(editingArea);
 		buttonDoneEditingRoute.visible = selectedTab == SelectedTab.ROUTES && editingRoute != null && !showRouteDestinationFields;
 		buttonDoneEditingRouteDestination.visible = selectedTab == SelectedTab.ROUTES && editingRoute != null && showRouteDestinationFields;
+
+		buttonTabStations.active = interactive && selectedTab != SelectedTab.STATIONS;
+		buttonTabRoutes.active = interactive && selectedTab != SelectedTab.ROUTES;
+		buttonTabDepots.active = interactive && selectedTab != SelectedTab.DEPOTS;
+		buttonAddStation.active = interactive;
+		buttonAddRoute.active = interactive;
+		buttonAddDepot.active = interactive;
+		buttonDoneEditingStation.active = interactive && AreaBase.nonNullCorners(editingArea);
+		buttonDoneEditingRoute.active = interactive;
+		buttonDoneEditingRouteDestination.active = interactive;
+		buttonZoomIn.active = interactive;
+		buttonZoomOut.active = interactive;
+		buttonLineMap.active = interactive;
+		buttonRailActions.active = interactive;
+		buttonResourcePack.active = interactive;
+		buttonOptions.active = interactive;
+		colorSelector.active = interactive;
 
 		final boolean showTextFields = ((selectedTab == SelectedTab.STATIONS || selectedTab == SelectedTab.DEPOTS) && editingArea != null) || (selectedTab == SelectedTab.ROUTES && editingRoute != null && !showRouteDestinationFields);
 		textFieldName.visible = showTextFields;

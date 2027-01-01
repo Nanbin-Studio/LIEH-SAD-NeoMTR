@@ -2,8 +2,8 @@ package mtr.screen;
 
 import mtr.MTR;
 import mtr.data.IGui;
-import mtr.screen.base.MTRScreen;
 import mtr.mappings.Text;
+import mtr.screen.base.MTRScreen;
 import mtr.util.UtilitiesClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 

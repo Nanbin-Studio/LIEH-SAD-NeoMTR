@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "condition": {"type":"minecraft:survives_explosion"},
+    "entries": [{
+      "type":"minecraft:item",
+      "condition":{"type":"minecraft:match_block", "blocks":"nanbin:bus_ticket_processor", "state":{"half":"lower"}},
+      "name":"nanbin:bus_ticket_processor"
+    }]
+  }]
+}

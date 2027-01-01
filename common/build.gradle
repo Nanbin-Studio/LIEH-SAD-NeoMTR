@@ -7,7 +7,7 @@ dependencies {
 }
 
 architectury {
-	common("fabric", "neoforge")
+	common("fabric") // neoforge temporarily disabled for local Fabric run
 }
 
 loom {

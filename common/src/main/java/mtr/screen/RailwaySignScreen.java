@@ -49,6 +49,8 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 	private final Button[] buttonsEdit;
 	private final Button[] buttonsSelection;
 	private final Button buttonClear;
+	/** 上游 RailwaySignScreenMixin 的工具栏/JS 样式/选择器拦截，26.3 侧以钩子形式恢复。 */
+	private final com.Nanbin.client.Screen.RailwaySignToolbar.Context nanbinToolbar;
 	private final ImageButton buttonPrevPage;
 	private final ImageButton buttonNextPage;
 
@@ -132,14 +134,19 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 		buttonClear = UtilitiesClient.newButton(Text.translatable("gui.mtr.reset_sign"), button -> setNewSignId(null));
 		buttonPrevPage = new ImageButton(0, 0, 0, SQUARE_SIZE, 0, 0, 20, Identifier.parse("mtr:textures/gui/icon_left.png"), 20, 40, button -> setPage(page - 1));
 		buttonNextPage = new ImageButton(0, 0, 0, SQUARE_SIZE, 0, 0, 20, Identifier.parse("mtr:textures/gui/icon_right.png"), 20, 40, button -> setPage(page + 1));
+
+		nanbinToolbar = new com.Nanbin.client.Screen.RailwaySignToolbar.Context(this, this::addRenderableWidget,
+				signPos, length, signIds, selectedIds, buttonsEdit, buttonsSelection, buttonClear,
+				routesForList, stationsForList,
+				() -> PacketTrainDataGuiClient.sendSignIdsC2S(signPos, selectedIds, signIds));
 	}
 
 	@Override
 	protected void init() {
 		super.init();
-		if (com.Nanbin.sign.LayoutEditor.supports(signPos)) {
+		if (com.Nanbin.client.Screen.CRTSignEditorScreen.supports(signPos)) {
 			addRenderableWidget(Button.builder(Text.literal("CRT Layout"), button -> {
-				if (com.Nanbin.sign.LayoutEditor.supports(signPos)) minecraft.setScreenAndShow(new com.Nanbin.sign.LayoutEditor(signPos));
+				if (com.Nanbin.client.Screen.CRTSignEditorScreen.supports(signPos)) minecraft.setScreenAndShow(new com.Nanbin.client.Screen.CRTSignEditorScreen(signPos));
 			}).bounds(width - 80, 3, 77, 18).build());
 		}
 
@@ -177,6 +184,8 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 		if (!isRailwaySign) {
 			UtilitiesClient.setScreen(minecraft, new DashboardListSelectorScreen(this::onClose, platformsForList, selectedIds, true, false));
 		}
+
+		com.Nanbin.client.Screen.RailwaySignToolbar.attach(nanbinToolbar, width, height);
 	}
 
 	@Override
@@ -297,6 +306,9 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 	}
 
 	private void edit(int editingIndex) {
+		if (com.Nanbin.client.Screen.RailwaySignToolbar.onEdit(nanbinToolbar)) {
+			return;
+		}
 		this.editingIndex = editingIndex;
 		for (Button button : buttonsEdit) {
 			button.active = true;
@@ -307,6 +319,9 @@ public class RailwaySignScreen extends MTRScreen implements IGui {
 	}
 
 	private void setNewSignId(String newSignId) {
+		if (com.Nanbin.client.Screen.RailwaySignToolbar.onSetNewSignId(nanbinToolbar, newSignId, editingIndex)) {
+			return;
+		}
 		if (editingIndex >= 0 && editingIndex < signIds.length) {
 			signIds[editingIndex] = newSignId;
 			final boolean isExitLetter = newSignId != null && (newSignId.equals(BlockRailwaySign.SignType.EXIT_LETTER.toString()) || newSignId.equals(BlockRailwaySign.SignType.EXIT_LETTER_FLIPPED.toString()));

@@ -13,7 +13,6 @@ import cn.zbx1425.mtrsteamloco.item.CompoundCreator.SliceTask;
 import cn.zbx1425.mtrsteamloco.item.CompoundCreator.CatenaryTask;
 import cn.zbx1425.mtrsteamloco.item.CompoundCreator.Task;
 import cn.zbx1425.mtrsteamloco.network.PacketUpdateHoldingItem;
-import com.Nanbin.client.Screen.RailwaySignClearConfirmScreen;
 import com.mojang.datafixers.util.Pair;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
@@ -51,6 +50,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import com.Nanbin.client.Screen.RailwaySignClearConfirmScreen;
 
 /**
  * Editor for the tasks stored on the Compound Creator item. Ported from ANTE's

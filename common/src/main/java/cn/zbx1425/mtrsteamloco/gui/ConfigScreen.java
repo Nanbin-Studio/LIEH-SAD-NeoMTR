@@ -3,7 +3,6 @@ package cn.zbx1425.mtrsteamloco.gui;
 import cn.zbx1425.mtrsteamloco.ClientConfig;
 import cn.zbx1425.mtrsteamloco.CustomResources;
 import cn.zbx1425.mtrsteamloco.render.ShadersModHandler;
-import com.Nanbin.mapping.ClothConfigExtra;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -11,6 +10,7 @@ import mtr.mappings.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import mtr.util.UtilitiesClient;
+import com.Nanbin.mapping.ClothConfigExtra;
 
 public final class ConfigScreen {
 

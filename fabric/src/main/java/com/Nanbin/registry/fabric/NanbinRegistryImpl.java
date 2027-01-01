@@ -1,4 +1,4 @@
-package com.Nanbin.registry.fabric;
+package com.Nanbin.Registry.fabric;
 
 import com.Nanbin.Init;
 import mtr.BrandNewEpicRegistryObject;
@@ -16,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Fabric implementation of {@code com.Nanbin.registry.NanbinRegistry}.
+ * Fabric implementation of {@code com.Nanbin.Registry.NanbinRegistry}.
  * Follows the registration style of {@code mtr.MTRFabric} and {@code JCMRegistryImpl}.
  */
 public class NanbinRegistryImpl {

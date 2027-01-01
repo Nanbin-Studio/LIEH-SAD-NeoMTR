@@ -60,6 +60,6 @@ if len(sys.argv) > 2:
                 if path.is_file():
                     key = path.relative_to(root).as_posix()
                     check(key in entries and jar.read(key) == path.read_bytes(), key)
-        check('com/Nanbin/Init.class' in jar.namelist(), 'missing Init.class')
+        check('com/Nanbin/Nanbin.class' in jar.namelist(), 'missing Nanbin.class')
 print('Reference errors:', len(errors), *errors, sep='\n')
 sys.exit(bool(errors))

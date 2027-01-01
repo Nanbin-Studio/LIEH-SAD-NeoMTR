@@ -1,4 +1,4 @@
-package com.Nanbin.registry;
+package com.Nanbin.Registry;
 
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import mtr.BrandNewEpicRegistryObject;
@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.Block;
  * Platform bridge for Nanbin's own registry content (mod id {@code nanbin}).
  *
  * <p>Mirrors {@code mtr.Registry} / {@code com.lx862.jcm.loader.JCMRegistry}: the common code
- * declares the operations, and {@code com.Nanbin.registry.fabric.NanbinRegistryImpl} /
- * {@code com.Nanbin.registry.neoforge.NanbinRegistryImpl} provide the loader-specific bodies.</p>
+ * declares the operations, and {@code com.Nanbin.Registry.fabric.NanbinRegistryImpl} /
+ * {@code com.Nanbin.Registry.neoforge.NanbinRegistryImpl} provide the loader-specific bodies.</p>
  */
 public class NanbinRegistry {
 

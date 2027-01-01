@@ -25,6 +25,8 @@ public final class CRTJsSignLoader {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
     private static final Pattern TEXTURE = Pattern.compile("[\"']([a-z0-9_.-]+:textures/[a-z0-9_./-]+\\.png)[\"']");
     private static volatile Map<String, ScriptSign> scripts = Map.of();
+    /** 上游 CustomFontTextureCache 用的 nanbin:font/sourcehansanshwsc_regular.otf，供布局烘焙共用。 */
+    private static volatile Font signFont = new Font(Font.SANS_SERIF, Font.PLAIN, 32);
 
     private CRTJsSignLoader() {}
 
@@ -33,6 +35,9 @@ public final class CRTJsSignLoader {
     }
 
     public static Set<String> ids() { return scripts.keySet(); }
+
+    /** 资源包字体（重载后更新）；布局文字绘制与 JS 脚本共用同一套字形。 */
+    public static Font font() { return signFont; }
 
     public static BufferedImage render(String id, int width, int height, Map<String, Object> data) {
         ScriptSign script = scripts.get(id);
@@ -48,6 +53,7 @@ public final class CRTJsSignLoader {
         } catch (Exception e) {
             Init.LOGGER.warn("CRT sign font unavailable, using system fallback", e);
         }
+        signFont = font;
         for (String config : new String[]{"js_signs_config.json", "crt_js_signs_config.json"}) {
             for (var resource : manager.getResourceStack(Init.id(config))) {
                 try (var reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {

@@ -10,9 +10,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.Nanbin.Init;
 
 /** One isolated Rhino scope per bake. Resource-pack JS receives primitives, not Java objects. */
-final class ScriptSign {
+public final class ScriptSign {
     private static final Gson GSON = new Gson();
     private static final System.Logger LOG = System.getLogger("Nanbin CRT JS");
     private static final String API = """
@@ -49,7 +50,7 @@ final class ScriptSign {
     private final AtomicBoolean failed = new AtomicBoolean();
     private final Script script;
 
-    ScriptSign(String id, String source, Font font, Map<String, BufferedImage> textures) {
+    public ScriptSign(String id, String source, Font font, Map<String, BufferedImage> textures) {
         this.id = id;
         this.font = font;
         this.textures = textures;
@@ -74,7 +75,7 @@ final class ScriptSign {
 
     private static final class BudgetExceeded extends Error {}
 
-    BufferedImage render(int width, int height, Map<String, Object> data) {
+    public BufferedImage render(int width, int height, Map<String, Object> data) {
         if (width < 1 || height < 1 || (long) width * height > 8388608 || failed.get() || Context.getCurrentContext() != null) return null;
         var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
@@ -104,7 +105,7 @@ final class ScriptSign {
         private final LocalDateTime now = LocalDateTime.now();
         private int calls;
 
-        Painter(Graphics2D g) { this.g = g; }
+        public Painter(Graphics2D g) { this.g = g; }
 
         @Override public Object call(Context cx, Scriptable scope, Scriptable self, Object[] args) {
             if (++calls > 1024) throw new BudgetExceeded();

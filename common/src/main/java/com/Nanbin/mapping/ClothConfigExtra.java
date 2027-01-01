@@ -2,8 +2,8 @@ package com.Nanbin.mapping;
 
 import mtr.util.UtilitiesClient;
 
-import com.Nanbin.mapping.builders.ButtonEntryBuilder;
-import com.Nanbin.mapping.entries.ButtonListEntry;
+import com.Nanbin.uiHelper.ButtonEntryBuilder;
+import com.Nanbin.uiHelper.ButtonListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;

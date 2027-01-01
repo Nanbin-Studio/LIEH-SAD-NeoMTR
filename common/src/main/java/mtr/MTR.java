@@ -1,6 +1,5 @@
 package mtr;
 
-import com.Nanbin.Init;
 import com.lx862.tprobe3.config.TProbe3KillSwitch;
 import com.lx862.tprobe3.data.CompiledTrainData;
 import com.lx862.tprobe3.packet.PacketTProbeDataSender;
@@ -32,6 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import com.Nanbin.Init;
 
 public class MTR implements IPacket {
 

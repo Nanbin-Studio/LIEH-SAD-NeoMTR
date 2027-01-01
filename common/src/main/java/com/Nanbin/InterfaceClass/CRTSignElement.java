@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import com.Nanbin.Init;
 
 /**
  * CRT 导视牌上的一个元素（对应网页 JS 的 {@code Element}）。
@@ -848,7 +849,7 @@ public final class CRTSignElement {
 		return Math.max(min, Math.min(max, value));
 	}
 
-	static String getString(JsonObject json, String key, String fallback) {
+	public static String getString(JsonObject json, String key, String fallback) {
 		try {
 			return json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsString() : fallback;
 		} catch (Exception ignored) {
@@ -856,7 +857,7 @@ public final class CRTSignElement {
 		}
 	}
 
-	static int getInt(JsonObject json, String key, int fallback) {
+	public static int getInt(JsonObject json, String key, int fallback) {
 		try {
 			return json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsInt() : fallback;
 		} catch (Exception ignored) {
@@ -864,7 +865,7 @@ public final class CRTSignElement {
 		}
 	}
 
-	static float getFloat(JsonObject json, String key, float fallback) {
+	public static float getFloat(JsonObject json, String key, float fallback) {
 		try {
 			return json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsFloat() : fallback;
 		} catch (Exception ignored) {
@@ -872,7 +873,7 @@ public final class CRTSignElement {
 		}
 	}
 
-	static boolean getBoolean(JsonObject json, String key, boolean fallback) {
+	public static boolean getBoolean(JsonObject json, String key, boolean fallback) {
 		try {
 			return json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsBoolean() : fallback;
 		} catch (Exception ignored) {

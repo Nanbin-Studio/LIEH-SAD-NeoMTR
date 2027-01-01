@@ -1,4 +1,4 @@
-package com.Nanbin.registry.neoforge;
+package com.Nanbin.Registry.neoforge;
 
 import com.Nanbin.Init;
 import mtr.BrandNewEpicRegistryObject;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 
 /**
- * NeoForge implementation of {@code com.Nanbin.registry.NanbinRegistry}.
+ * NeoForge implementation of {@code com.Nanbin.Registry.NanbinRegistry}.
  * Follows the registration style of {@code MTRForge} and {@code JCMRegistryImpl}.
  *
  * <p>NOTE: the {@code neoforge} Gradle module is currently commented out in settings.gradle, so this

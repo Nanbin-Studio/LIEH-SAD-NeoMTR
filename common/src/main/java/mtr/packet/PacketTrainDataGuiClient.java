@@ -1,6 +1,5 @@
 package mtr.packet;
 
-import com.Nanbin.client.Screen.TicketMachineScreen;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import mtr.Keys;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.*;
 import java.util.function.BiFunction;
+import com.Nanbin.client.Screen.TicketMachineScreen;
 
 public class PacketTrainDataGuiClient extends PacketTrainDataBase {
 

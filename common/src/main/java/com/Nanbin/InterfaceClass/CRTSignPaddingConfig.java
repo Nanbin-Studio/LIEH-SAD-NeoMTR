@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.Nanbin.Init;
 
 /**
  * CRT 元素默认内边距配置（读 {@code assets/nanbin/signs.json} 的扩展字段）。
@@ -376,25 +377,25 @@ public final class CRTSignPaddingConfig {
 			this.source = source;
 		}
 
-		static Padding uniform(float value, String source) {
+		public static Padding uniform(float value, String source) {
 			return new Padding(value, value, value, value, source);
 		}
 	}
 
 	/** 一次解析得到的不可变快照。 */
 	private static final class Snapshot {
-		static final Snapshot DEFAULTS = new Snapshot(DEFAULT_TEXT_PADDING, DEFAULT_ICON_PADDING,
+		public static final Snapshot DEFAULTS = new Snapshot(DEFAULT_TEXT_PADDING, DEFAULT_ICON_PADDING,
 				DEFAULT_ADJACENT_SCALE, null, new LinkedHashMap<>());
 
-		final float adjacentScale;
-		final Map<String, Padding> signPadding;
-		final Padding textDefault;
-		final Padding iconDefault;
+		public final float adjacentScale;
+		public final Map<String, Padding> signPadding;
+		public final Padding textDefault;
+		public final Padding iconDefault;
 		/** {@code defaults.textSignPadding}；{@code null} = 未配置（「图标 + 文字」牌沿用旧硬编码）。 */
 		@Nullable
-		final Padding textSignDefault;
+		public final Padding textSignDefault;
 
-		Snapshot(float textPadding, float iconPadding, float adjacentScale, @Nullable Padding textSignDefault,
+		public Snapshot(float textPadding, float iconPadding, float adjacentScale, @Nullable Padding textSignDefault,
 				Map<String, Padding> signPadding) {
 			this.textSignDefault = textSignDefault;
 			this.adjacentScale = adjacentScale;

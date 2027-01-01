@@ -1,6 +1,5 @@
 package mtr.screen;
 
-import com.Nanbin.mapping.ClothConfigExtra;
 import com.lx862.jcm.mod.JCMClient;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
@@ -12,6 +11,7 @@ import mtr.mappings.Text;
 import mtr.packet.PacketTrainDataGuiClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import com.Nanbin.mapping.ClothConfigExtra;
 
 public class ConfigScreen implements IGui {
 

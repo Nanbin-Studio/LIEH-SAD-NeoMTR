@@ -1,7 +1,7 @@
 package com.Nanbin;
 
-import com.Nanbin.registry.NanbinContent;
-import com.Nanbin.registry.NanbinRegistry;
+import com.Nanbin.NanbinContent;
+import com.Nanbin.Registry.NanbinRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -20,14 +20,14 @@ public class Init {
         NanbinRegistry.registerSound(TICKET);
         NanbinRegistry.registerSound(TICKET_ERROR);
         NanbinContent.register();
-        com.Nanbin.station.StationContent.register();
-        com.Nanbin.fence.FenceContent.register();
-        com.Nanbin.ticket.TicketContent.register();
-        com.Nanbin.facility.FacilityContent.register();
-        com.Nanbin.door.DoorContent.register();
-        com.Nanbin.name.NameContent.register();
-        com.Nanbin.sign.SignContent.register();
-        com.Nanbin.bus.BusContent.register();
+        com.Nanbin.Registry.RegBlock.StationContent.register();
+        com.Nanbin.Registry.RegBlock.TallFence.FenceContent.register();
+        com.Nanbin.Registry.RegBlock.TicketContent.register();
+        com.Nanbin.Registry.RegBlock.Escalator.FacilityContent.register();
+        com.Nanbin.Registry.RegBlock.CabDoor.DoorContent.register();
+        com.Nanbin.Registry.RegBlock.NameContent.register();
+        com.Nanbin.Registry.RegBlock.SignContent.register();
+        com.Nanbin.Registry.RegBlock.BusContent.register();
     }
 
     public static final SoundEvent TICKET = SoundEvent.createVariableRangeEvent(id("crt_ticket"));

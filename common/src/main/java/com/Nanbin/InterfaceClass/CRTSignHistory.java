@@ -18,11 +18,11 @@ public final class CRTSignHistory {
 	private final Deque<Entry> redoStack = new ArrayDeque<>();
 
 	private static final class Entry {
-		final String json;
+		public final String json;
 		@Nullable
-		final String label;
+		public final String label;
 
-		Entry(String json, @Nullable String label) {
+		public Entry(String json, @Nullable String label) {
 			this.json = json;
 			this.label = label;
 		}

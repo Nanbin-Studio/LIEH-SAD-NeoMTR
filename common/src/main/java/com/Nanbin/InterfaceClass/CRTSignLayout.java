@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import com.Nanbin.Init;
 
 /**
  * 一块 CRT 导视牌的"自由布局"数据（对应网页 JS 的 {@code SignState}）。
@@ -543,7 +544,7 @@ public final class CRTSignLayout {
 		public final int index;
 		public final CRTSignElement element;
 
-		ElementRef(Row row, int rowIndex, int index, CRTSignElement element) {
+		public ElementRef(Row row, int rowIndex, int index, CRTSignElement element) {
 			this.row = row;
 			this.rowIndex = rowIndex;
 			this.index = index;
